@@ -69,7 +69,7 @@ table.t{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}table.t 
 .ex h3{margin:0 0 4px;font-size:17px}
 .stmt{background:var(--s2);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px}
 .stmt .v{font-family:var(--mono);color:var(--warn);font-weight:700}
-.mine{display:none;border:1px dashed var(--mu);border-radius:12px;padding:12px 14px;margin:12px 0}.mine.on{display:block}.mine .mh{font-weight:700;margin-bottom:8px}.mine select{width:100%;min-height:44px;font:600 15px var(--mono);padding:0 8px;border-radius:10px;background:#0b0e1b;color:var(--tx);border:1.5px solid var(--line)}.mine .qa input{text-align:right}.merr{color:var(--warn);font-size:14px;margin:6px 0;min-height:1em}
+.mine{display:none;border:1px dashed var(--warn);border-radius:12px;padding:10px 14px;margin:-4px 0 12px}.mine.on{display:block}.mine .mh{font-weight:700;margin-bottom:8px}.stmt.edit .v input,.stmt.edit .v select{font:700 15px var(--mono);color:var(--warn);background:#0b0e1b;border:1.5px solid var(--warn);border-radius:8px;padding:3px 6px;text-align:center;min-height:32px;max-width:60vw}.stmt.edit .v select{text-align:left}.stmt.edit .v input.bad{border-color:var(--bad)}.stmt.edit{line-height:2.1}.merr{color:var(--warn);font-size:14px;margin:6px 0;min-height:1em}
 .qa{display:grid;grid-template-columns:1fr 130px 44px;gap:8px;align-items:center;margin:8px 0}
 .qa label{font-size:14.5px}
 .qa input{width:100%;min-height:44px;background:#0b0e1b;border:1.5px solid var(--line);border-radius:10px;color:var(--tx);font:600 16px var(--mono);padding:0 10px;text-align:right}
@@ -175,6 +175,7 @@ const pick=a=>a[Math.random()*a.length|0];
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const R=(x,d=2)=>{const p=10**d;return Math.round(x*p+1e-9)/p};
 const F=(x,d=2)=>String(R(x,d)).replace('.',',');
+const NV=(k,v,u='')=>`<span class="v" data-k="${k}" data-u="${u}">${typeof v==='number'?F(v,6):esc(v)}${u?' '+u:''}</span>`;
 
 /* ---------- tabs ---------- */
 const TABS=[['sos','⚡','SOS'],['ex','🧮','Ασκήσεις'],['quiz','📝','Τεστ'],['book','📚','Φυλλάδιο']];
@@ -392,7 +393,7 @@ const EX=[
  gen(p={}){
  const fb=p.fb??pick([1000,1250,1500,2000,2500,5000,9000]),{C=pick([100,150,200,250,300,400,500,1000]),oh=pick([50,100,200,300].filter(x=>x<fb/4)),ack=pick([0,0,50,100,250]),DP=pick([50,100,150,200,250,300,350,400])}=p;
  const DTP=fb*8/C,DTA=ack*8/C,S=DTP+2*DP+DTA,E=DTP/S*100,rate=(fb-oh)*8/S,n=Math.ceil(S/DTP-1e-9),nr=C*(fb-oh)/fb;
- return{p:{C,fb,oh,ack,DP},s:`Ταχύτητα γραμμής C = <span class="v">${C} Mbps</span>. Ταξίδι από Α σε Β: <span class="v">${DP} μs</span>. Κάθε πλαίσιο έχει <span class="v">${fb} bytes</span>, από τα οποία <span class="v">${oh}</span> είναι περιτύλιγμα (overhead). Το ACK έχει <span class="v">${ack?ack+' bytes':'αμελητέο μέγεθος (0)'}</span>.`,
+ return{p:{C,fb,oh,ack,DP},s:`Ταχύτητα γραμμής C = ${NV('C',C,'Mbps')}. Ταξίδι από Α σε Β: ${NV('DP',DP,'μs')}. Κάθε πλαίσιο έχει ${NV('fb',fb,'bytes')}, από τα οποία ${NV('oh',oh)} είναι περιτύλιγμα (overhead). Το ACK έχει ${ack?NV('ack',ack,'bytes'):`αμελητέο μέγεθος (${NV('ack',0,'bytes')})`}.`,
  q:[['Χρόνος να βγει το πλαίσιο (D<sub>TP</sub>)',DTP,'μs'],['Ολόκληρος κύκλος (S)',S,'μs'],['Αποδοτικότητα (E)',E,'%'],['Ρυθμός χρήσιμων δεδομένων',rate,'Mbps'],['Πόσα πλαίσια μαζί για να γεμίσει η γραμμή (n)',n,'',1],['Νέος ρυθμός με γεμάτη γραμμή',nr,'Mbps']],
  st:[`<b>Χρόνος να βγει το πλαίσιο:</b> ${fb} bytes × 8 = ${fb*8} bits. Διαιρώ με την ταχύτητα: ${fb*8} ÷ ${C} = <code>${F(DTP)} μs</code>. (bits ÷ Mbps = μs)`,
  ack?`<b>Χρόνος να βγει το ACK:</b> ${ack} × 8 = ${ack*8} bits ÷ ${C} = <code>${F(DTA)} μs</code>.`:`<b>Χρόνος να βγει το ACK:</b> είναι αμελητέο, άρα <code>0</code>.`,
@@ -406,7 +407,7 @@ const EX=[
  chk:q=>q.n<1?'Το παράθυρο πρέπει να είναι τουλάχιστον 1.':(q.m<1||q.m>30)?'Τα bits πρέπει να είναι από 1 έως 30.':'',
  gen(q={}){
  const {p=pick(['Go-Back-N','SRP']),n=rnd(2,9),m=rnd(2,5)}=q,g=p==='SRP',K=g?2*n:n+1,b=Math.ceil(Math.log2(K));
- return{p:{p,n,m},s:`Πρωτόκολλο <span class="v">${p}</span>. Ο αποστολέας στέλνει έως <span class="v">${n}</span> πλαίσια μαζί χωρίς να περιμένει απάντηση. Στο τελευταίο ερώτημα η αρίθμηση έχει <span class="v">${m} bits</span>.`,
+ return{p:{p,n,m},s:`Πρωτόκολλο ${NV('p',p)}. Ο αποστολέας στέλνει έως ${NV('n',n)} πλαίσια μαζί χωρίς να περιμένει απάντηση. Στο τελευταίο ερώτημα η αρίθμηση έχει ${NV('m',m,'bits')}.`,
  q:[['Πόσα διαφορετικά νούμερα χρειάζονται (K)',K,'',1],['Πόσα bits για την αρίθμηση',b,'bits',1],['«Συρτάρια» αποστολέα',n,'',1],['«Συρτάρια» παραλήπτη',g?n:1,'',1],[`Με ${m} bits, μέχρι πόσα πλαίσια μαζί`,g?2**(m-1):2**m-1,'',1]],
  st:[g?`<b>Νούμερα:</b> στο SRP χρειάζομαι διπλάσια από όσα στέλνω, για να μη μπερδευτούν δύο διαδοχικές ομάδες: 2 × ${n} = <code>${K}</code>.`:`<b>Νούμερα:</b> στο Go-Back-N χρειάζομαι ένα παραπάνω από όσα στέλνω: ${n} + 1 = <code>${K}</code>. Αν είχα μόνο ${n} και χάνονταν όλα τα ACK, το παλιό πλαίσιο 0 θα περνούσε για καινούργιο.`,
  `<b>Bits:</b> ψάχνω πόσα bits χρειάζονται για ${K} διαφορετικά νούμερα. 2 υψωμένο στα bits πρέπει να είναι τουλάχιστον ${K} → <code>${b} bits</code> (2<sup>${b}</sup> = ${2**b}).`,
@@ -419,7 +420,7 @@ const EX=[
  gen(p={}){
  let r,M,B,T,S;if(p.r!==undefined){({r,M,B,T}=p);S=B/(M-r)*1000}else do{r=pick([2,4,5,8,10]);M=r+pick([10,15,20,25]);B=pick([0.5,1,1.5,2]);T=pick([70,100,140,150,200,250,300]);S=B/(M-r)*1000}while(S>=T);
  const V=M*T/1000,end=(V-B)/r*1000,Bp=(M-r)*T/1000,w=Bp/r*1000,ref=B/r*1000;
- return{p:{r,M,B,T},s:`Τα εισιτήρια (κουπόνια) έρχονται με ρ = <span class="v">${r} MB/s</span>. Φτάνει ριπή δεδομένων με <span class="v">${M} MB/s</span> για <span class="v">${T} ms</span>. Ο κουβάς χωράει B = <span class="v">${F(B)} MB</span> και ξεκινάει γεμάτος.`,
+ return{p:{r,M,B,T},s:`Τα εισιτήρια (κουπόνια) έρχονται με ρ = ${NV('r',r,'MB/s')}. Φτάνει ριπή δεδομένων με ${NV('M',M,'MB/s')} για ${NV('T',T,'ms')}. Ο κουβάς χωράει B = ${NV('B',B,'MB')} και ξεκινάει γεμάτος.`,
  q:[['Πότε αδειάζει ο κουβάς (S)',S,'ms'],['Πόσα δεδομένα ήρθαν συνολικά',V,'MB'],['Πότε τελειώνει η έξοδος',end,'ms'],["Κουβάς για να περάσει όλη η ριπή (B')",Bp,'MB'],["Αναμονή για ίδια ριπή ξανά",w,'ms'],['Ξαναγέμισμα του αρχικού κουβά',ref,'ms']],
  st:[`<b>Πότε αδειάζει:</b> κάθε δευτερόλεπτο ξοδεύω ${M} και παίρνω ${r} καινούργια εισιτήρια, άρα χάνω ${M-r} MB/s. ${F(B)} ÷ ${M-r} = ${F(S/1000,4)} s = <code>${F(S)} ms</code>. (Είναι λιγότερο από ${T} ms, άρα αδειάζει πριν τελειώσει η ριπή.)`,
  `<b>Πόσα ήρθαν:</b> ταχύτητα × χρόνος = ${M} × ${F(T/1000,3)} = <code>${F(V,3)} MB</code>.`,
@@ -433,7 +434,7 @@ const EX=[
  gen(p={}){
  let B,Rr,I,T,tf;if(p.B!==undefined){({B,Rr,I,T}=p);tf=B/(I-Rr)*1000}else do{B=pick([0.5,1,1.5,2]);Rr=pick([10,15,20,25]);I=Rr+pick([5,10,15,20]);T=pick([60,80,100,120,150,200]);tf=B/(I-Rr)*1000}while(tf>=T*0.9);
  const loss=(I-Rr)*(T-tf)/1000,Bp=(I-Rr)*T/1000,endo=T+B/Rr*1000,out=I*T/1000-loss;
- return{p:{B,Rr,I,T},s:`Ο κουβάς χωράει <span class="v">${F(B)} MB</span>, βγάζει πάντα <span class="v">${Rr} MB/s</span> από την τρύπα και ξεκινάει άδειος. Μπαίνουν <span class="v">${I} MB/s</span> για <span class="v">${T} ms</span> και μετά τίποτα.`,
+ return{p:{B,Rr,I,T},s:`Ο κουβάς χωράει ${NV('B',B,'MB')}, βγάζει πάντα ${NV('Rr',Rr,'MB/s')} από την τρύπα και ξεκινάει άδειος. Μπαίνουν ${NV('I',I,'MB/s')} για ${NV('T',T,'ms')} και μετά τίποτα.`,
  q:[['Πότε γεμίζει',tf,'ms'],['Πόσα δεδομένα χάνονται',loss,'MB'],['Πότε σταματά να βγαίνει κάτι',endo,'ms'],['Πόσα βγήκαν συνολικά',out,'MB'],["Κουβάς για να μη χαθεί τίποτα (B')",Bp,'MB']],
  st:[`<b>Πότε γεμίζει:</b> μπαίνουν ${I} και βγαίνουν ${Rr}, άρα μένουν μέσα ${I-Rr} MB κάθε δευτερόλεπτο. ${F(B)} ÷ ${I-Rr} = <code>${F(tf)} ms</code>.`,
  `<b>Χάνονται:</b> από τα ${F(tf)} ως τα ${T} ms ο κουβάς είναι γεμάτος και ξεχειλίζει με ${I-Rr} MB/s. Διάρκεια ${F(T-tf)} ms → ${I-Rr} × ${F((T-tf)/1000,4)} = <code>${F(loss,3)} MB</code>.`,
@@ -447,7 +448,7 @@ const EX=[
  const {s0=rnd(2,40)*5,b=pick([25,40,45,50,60,75,100,125])}=p,s=k=>s0+k*b;
  const L=[['Αποστολέας στέλνει (Seq)',s(0)],['Αποστολέας στέλνει (Seq)',s(1)],['Αποστολέας στέλνει, ΧΑΝΕΤΑΙ (Seq)',s(2)],['Παραλήπτης απαντά, ΧΑΝΕΤΑΙ (ACK)',s(1)],['Παραλήπτης απαντά (ACK)',s(2)],['Αποστολέας στέλνει (Seq)',s(3)],['Αποστολέας στέλνει (Seq)',s(4)],['Παραλήπτης απαντά (ACK)',s(2)],['Παραλήπτης απαντά, ΧΑΝΕΤΑΙ (ACK)',s(2)],['Αποστολέας ξαναστέλνει μετά από timeout (Seq)',s(2)],['Παραλήπτης απαντά (ACK)',s(3)],['Αποστολέας ξαναστέλνει (Seq)',s(3)],['Αποστολέας ξαναστέλνει (Seq)',s(4)],['Παραλήπτης απαντά, ΧΑΝΕΤΑΙ (ACK)',s(4)],['Παραλήπτης απαντά (ACK)',s(5)],['Αποστολέας στέλνει νέο (Seq)',s(5)]];
  const why=[`δίνεται`,`προηγούμενο + ${b} bytes`,`προηγούμενο + ${b}`,`πήρε το ${s(0)}, άρα περιμένει από το ${s(1)}`,`πήρε και το ${s(1)}, άρα περιμένει από το ${s(2)}`,`${s(2)} + ${b}`,`${s(3)} + ${b}`,`του λείπει το ${s(2)}, οπότε ξαναλέει «περιμένω το ${s(2)}» (διπλό ACK)`,`πάλι του λείπει το ${s(2)}`,`ξαναστέλνεται αυτό που χάθηκε`,`πήρε το ${s(2)}. Τα ${s(3)} και ${s(4)} τα είχε πετάξει, άρα περιμένει από το ${s(3)}`,`ξαναστέλνεται, γιατί είχε πεταχτεί`,`ξαναστέλνεται, γιατί είχε πεταχτεί`,`πήρε το ${s(3)}, περιμένει το ${s(4)}`,`πήρε και το ${s(4)}. Αυτό καλύπτει και το χαμένο ACK`,`επόμενο καινούργιο κομμάτι`];
- return{p:{s0,b},s:`Κάθε κομμάτι έχει <span class="v">${b} bytes</span>. Το πρώτο ξεκινάει από το byte <span class="v">${s0}</span>. Υπόθεση: ο παραλήπτης <b>πετάει</b> όσα φτάνουν εκτός σειράς. Συμπλήρωσε την τιμή για κάθε βέλος, με τη σειρά.`,
+ return{p:{s0,b},s:`Κάθε κομμάτι έχει ${NV('b',b,'bytes')}. Το πρώτο ξεκινάει από το byte ${NV('s0',s0)}. Υπόθεση: ο παραλήπτης <b>πετάει</b> όσα φτάνουν εκτός σειράς. Συμπλήρωσε την τιμή για κάθε βέλος, με τη σειρά.`,
  q:L.map(x=>[x[0],x[1],'',1]),st:[`<b>Πρώτα βρίσκω τους αριθμούς που θα χρειαστώ</b> (κάθε φορά + ${b}): <code>${[0,1,2,3,4,5].map(s).join(', ')}</code>. Όλες οι απαντήσεις είναι ένας από αυτούς.`,`<b>Κανόνας:</b> Seq = από πού ξεκινάει αυτό που στέλνω. ACK = ποιο byte περιμένω μετά.`].concat(L.map((x,i)=>`<b>${i+1}.</b> <code>${x[1]}</code> · ${why[i]}`))}}},
 {id:'x-cw',t:'Παράθυρο συμφόρησης TCP',
  par:[['th','Κατώφλι','',1],['k','Γύρος που γίνεται το timeout','',1]],
@@ -456,7 +457,7 @@ const EX=[
  const th=p.th??pick([8,16,32]),k=p.k??rnd(th===8?5:6,th===8?8:9);let w=1,t=th,tab=[];
  for(let r=1;r<=k;r++){tab.push(w);w=w<t?Math.min(2*w,t):w+1}
  const wk=tab[k-1],nt=Math.floor(wk/2);let w2=1,tab2=[];for(let r=1;r<=5;r++){tab2.push(w2);w2=w2<nt?Math.min(2*w2,nt):w2+1}
- return{p:{th,k},s:`Το παράθυρο ξεκινάει από <span class="v">1</span> και το κατώφλι είναι <span class="v">${th}</span>. Στο τέλος του γύρου <span class="v">${k}</span> χάνεται κάτι (timeout).`,
+ return{p:{th,k},s:`Το παράθυρο ξεκινάει από <span class="v">1</span> και το κατώφλι είναι ${NV('th',th)}. Στο τέλος του γύρου ${NV('k',k)} χάνεται κάτι (timeout).`,
  q:[['Παράθυρο στον γύρο 3',tab[2],'',1],[`Παράθυρο στον γύρο ${k}`,wk,'',1],['Νέο κατώφλι μετά το timeout',nt,'',1],[`Παράθυρο στον γύρο ${k+1}`,1,'',1],[`Παράθυρο στον γύρο ${k+4}`,tab2[3],'',1]],
  st:[`<b>Ως το κατώφλι (${th}):</b> διπλασιάζω κάθε γύρο. <b>Μετά:</b> +1 κάθε γύρο.`,`<b>Γύροι 1 έως ${k}:</b> <code>${tab.join(' → ')}</code>`,`<b>Timeout στον γύρο ${k}:</b> νέο κατώφλι = μισό του ${wk} = <code>${nt}</code>. Το παράθυρο γυρίζει στο <code>1</code>.`,`<b>Ξεκινάω πάλι, γύροι ${k+1} έως ${k+5}:</b> <code>${tab2.join(' → ')}</code> (διπλασιάζω ως το ${nt}, μετά +1)`]}}},
 {id:'x-dv',t:'Distance vector: ένα βήμα',
@@ -464,7 +465,7 @@ const EX=[
  chk:p=>[p.c1,p.d1,p.c2,p.d2,p.c3,p.d3].some(x=>x<0)?'Δεν γίνονται αρνητικά κόστη.':'',
  gen(p={}){
  const nb=p.n1!==undefined?[p.n1,p.n2,p.n3]:shuf(['A','B','C','D','E']).slice(0,3),c=p.c1!==undefined?[p.c1,p.c2,p.c3]:nb.map(()=>rnd(1,9)),d=p.d1!==undefined?[p.d1,p.d2,p.d3]:nb.map(()=>rnd(1,15)),tot=c.map((x,i)=>x+d[i]),m=Math.min(...tot),hops=nb.filter((_,i)=>tot[i]===m);
- return{p:{n1:nb[0],c1:c[0],d1:d[0],n2:nb[1],c2:c[1],d2:d[1],n3:nb[2],c3:c[2],d3:d[2]},s:`Ο κόμβος <b>X</b> θέλει να πάει στον <b>Y</b>. Οι γείτονές του είναι: ${nb.map((n,i)=>`ο <span class="v">${n}</span>, που τον «κοστίζει» ${c[i]} για να πάει ως εκεί και ο οποίος λέει ότι απέχει <span class="v">${d[i]}</span> από τον Y`).join('· ')}.`,
+ return{p:{n1:nb[0],c1:c[0],d1:d[0],n2:nb[1],c2:c[1],d2:d[1],n3:nb[2],c3:c[2],d3:d[2]},s:`Ο κόμβος <b>X</b> θέλει να πάει στον <b>Y</b>. Οι γείτονές του είναι: ${nb.map((n,i)=>`ο ${NV('n'+(i+1),n)}, που τον «κοστίζει» ${NV('c'+(i+1),c[i])} για να πάει ως εκεί και ο οποίος λέει ότι απέχει ${NV('d'+(i+1),d[i])} από τον Y`).join('· ')}.`,
  q:nb.map((n,i)=>[`Κόστος αν πάω μέσω ${n}`,tot[i],'',1]).concat([['Τελικό κόστος X → Y',m,'',1]]),
  st:nb.map((n,i)=>`<b>Μέσω ${n}:</b> πάω ως τον ${n} (${c[i]}) + από εκεί ως τον Y (${d[i]}) = <code>${tot[i]}</code>`).concat([`<b>Κρατάω το μικρότερο:</b> <code>${m}</code>. Στον πίνακα του X γράφω <code>[${hops.join(' ή ')}, ${m}]</code>, δηλαδή «πάω μέσω ${hops.join(' ή ')}, με κόστος ${m}».`])}}},
 {id:'x-dij',t:'Dijkstra (λυμένο θέμα Ιουνίου 2025)',fixed:1,gen(){
@@ -480,17 +481,19 @@ function renderEx(){
 }
 function newEx(e,p){
  const box=document.querySelector('#'+e.id+' .ex-body'),d=e.gen(p);
- box.innerHTML=`<div class="stmt">${d.s}</div><div class="${e.seq?'seqgrid':''}">${d.q.map((q,i)=>`<div class="qa">${e.seq?`<span class="i">${i+1}</span>`:''}<label>${q[0]}</label><input inputmode="decimal" autocomplete="off" data-i="${i}">${e.seq?'':`<span class="u">${q[2]}</span>`}</div>`).join('')}</div>
+ box.innerHTML=`<div class="stmt">${d.s}</div>${e.par?`<div class="mine"><div class="mh">✏️ Άλλαξε τα κίτρινα νούμερα της εκφώνησης όπως είναι στη δική σου άσκηση.</div><div class="merr"></div><div class="row"><button class="btn sm" data-a="calc">▶ Λύσε με αυτά</button><button class="btn sm ghost" data-a="cancel">Άκυρο</button></div></div>`:''}<div class="${e.seq?'seqgrid':''}">${d.q.map((q,i)=>`<div class="qa">${e.seq?`<span class="i">${i+1}</span>`:''}<label>${q[0]}</label><input inputmode="decimal" autocomplete="off" data-i="${i}">${e.seq?'':`<span class="u">${q[2]}</span>`}</div>`).join('')}</div>
  <div class="res"></div><div class="row"><button class="btn sm" data-a="chk">✓ Έλεγχος</button><button class="btn sm ghost" data-a="sol">💡 Λύση</button>${e.fixed?'':'<button class="btn sm ghost" data-a="new">🎲 Νέα νούμερα</button>'}${e.par?'<button class="btn sm ghost" data-a="mine">✏️ Δικά μου νούμερα</button>':''}</div>
- ${e.par?`<div class="mine"><div class="mh">Βάλε τα νούμερα της δικής σου εκφώνησης:</div>${e.par.map(f=>`<div class="qa"><label>${f[1]}</label>${Array.isArray(f[3])?`<select data-k="${f[0]}">${f[3].map(o=>`<option${o===d.p[f[0]]?' selected':''}>${o}</option>`).join('')}</select>`:`<input data-k="${f[0]}" ${f[3]===''?'':'inputmode="decimal"'} autocomplete="off" value="${f[3]===''?esc(String(d.p[f[0]])):F(d.p[f[0]],6)}">`}<span class="u">${f[2]}</span></div>`).join('')}<div class="merr"></div><div class="row"><button class="btn sm" data-a="calc">▶ Λύσε με αυτά</button></div></div>`:''}
  <div class="steps"><ol>${d.st.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
  box.querySelector('[data-a=chk]').onclick=()=>{let ok=0,tot=d.q.length;box.querySelectorAll('input[data-i]').forEach(inp=>{const q=d.q[+inp.dataset.i],v=parseFloat(inp.value.replace(',','.').replace(/\s/g,''));const good=!isNaN(v)&&(q[3]?Math.abs(v-q[1])<1e-6:Math.abs(v-q[1])<=Math.max(Math.abs(q[1])*0.015,0.011));inp.classList.toggle('ok',good);inp.classList.toggle('bad',!good&&inp.value!=='');if(good)ok++});const r=box.querySelector('.res');r.textContent=ok===tot?'🎉 Όλα σωστά!':`${ok}/${tot} σωστά`;r.style.color=ok===tot?'var(--ok)':'var(--warn)'};
  box.querySelector('[data-a=sol]').onclick=()=>{box.querySelector('.steps').classList.toggle('on');box.querySelectorAll('input[data-i]').forEach(inp=>inp.placeholder=F(d.q[+inp.dataset.i][1],3))};
  const n=box.querySelector('[data-a=new]');if(n)n.onclick=()=>newEx(e);
- const mb=box.querySelector('[data-a=mine]');if(mb){const mf=box.querySelector('.mine');mb.onclick=()=>{mf.classList.toggle('on');if(mf.classList.contains('on'))mf.querySelector('input,select').focus()};
-  if(p)mf.classList.add('on');
-  const run=()=>{const np={},er=mf.querySelector('.merr');let bad='';e.par.forEach(f=>{const el=mf.querySelector(`[data-k="${f[0]}"]`);if(Array.isArray(f[3])){np[f[0]]=el.value;return}if(f[3]===''){const t=el.value.trim();if(!t)bad=`Συμπλήρωσε: ${f[1]}`;np[f[0]]=t;return}const v=parseFloat(el.value.replace(',','.').replace(/\s/g,''));el.classList.toggle('bad',isNaN(v)||(f[3]===1&&!Number.isInteger(v)));if(isNaN(v))bad=bad||`Λείπει ή δεν είναι αριθμός: ${f[1]}`;else if(f[3]===1&&!Number.isInteger(v))bad=bad||`Πρέπει να είναι ακέραιος: ${f[1]}`;np[f[0]]=v});bad=bad||(e.chk?e.chk(np):'');if(bad){er.textContent='⚠️ '+bad;return}newEx(e,np);const b2=document.querySelector('#'+e.id+' .ex-body');b2.querySelector('.res').textContent='✏️ Με τα δικά σου νούμερα. Πάτα 💡 Λύση για τα βήματα.';b2.querySelector('.res').style.color='var(--mu)'};
-  box.querySelector('[data-a=calc]').onclick=run;mf.querySelectorAll('input').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter')run()})}
+ const mb=box.querySelector('[data-a=mine]');if(mb){const mf=box.querySelector('.mine'),stmt=box.querySelector('.stmt'),orig=stmt.innerHTML;
+  const edit=()=>{mf.classList.add('on');stmt.classList.add('edit');stmt.querySelectorAll('.v[data-k]').forEach(sp=>{const f=e.par.find(x=>x[0]===sp.dataset.k);if(!f)return;const v=d.p[f[0]],u=sp.dataset.u;let h;if(Array.isArray(f[3]))h=`<select data-k="${f[0]}">${f[3].map(o=>`<option${o===v?' selected':''}>${o}</option>`).join('')}</select>`;else{const val=f[3]===''?esc(String(v)):F(v,6);h=`<input data-k="${f[0]}" ${f[3]===''?'':'inputmode="decimal"'} autocomplete="off" value="${val}" style="width:${Math.max(String(val).length+2,4)}ch" title="${esc(f[1])}">`}sp.innerHTML=h+(u?' '+u:'')});const first=stmt.querySelector('input,select');if(first){first.focus();first.select&&first.select()}stmt.querySelectorAll('input').forEach(i=>{i.oninput=()=>{i.style.width=Math.max(i.value.length+2,4)+'ch';i.classList.remove('bad')};i.onkeydown=ev=>{if(ev.key==='Enter')run()}})};
+  const close=()=>{mf.classList.remove('on');stmt.classList.remove('edit');stmt.innerHTML=orig};
+  mb.onclick=()=>mf.classList.contains('on')?close():edit();
+  if(p)box.querySelector('.res').textContent='';
+  const run=()=>{const np={...d.p},er=mf.querySelector('.merr');let bad='';e.par.forEach(f=>{const el=stmt.querySelector(`input[data-k="${f[0]}"],select[data-k="${f[0]}"]`);if(!el)return;if(Array.isArray(f[3])){np[f[0]]=el.value;return}if(f[3]===''){const t=el.value.trim();if(!t)bad=bad||`Συμπλήρωσε: ${f[1]}`;np[f[0]]=t;return}const v=parseFloat(el.value.replace(',','.').replace(/\s/g,''));const no=isNaN(v)||(f[3]===1&&!Number.isInteger(v));el.classList.toggle('bad',no);if(isNaN(v))bad=bad||`Λείπει ή δεν είναι αριθμός: ${f[1]}`;else if(f[3]===1&&!Number.isInteger(v))bad=bad||`Πρέπει να είναι ακέραιος: ${f[1]}`;np[f[0]]=v});bad=bad||(e.chk?e.chk(np):'');if(bad){er.textContent='⚠️ '+bad;return}newEx(e,np);const r2=document.querySelector('#'+e.id+' .res');r2.textContent='✏️ Λύθηκε με τα δικά σου νούμερα. Πάτα 💡 Λύση για τα βήματα.';r2.style.color='var(--mu)'};
+  box.querySelector('[data-a=calc]').onclick=run;box.querySelector('[data-a=cancel]').onclick=close}
 }
 
 /* ---------- quiz ---------- */
