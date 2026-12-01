@@ -149,6 +149,18 @@ details.sol>summary{cursor:pointer;color:var(--ok);font-weight:700;padding:4px 0
 .steps p{font-size:14.5px;margin:6px 0}
 .ex .qa{grid-template-columns:1fr 150px 0}
 @media(max-width:480px){.ex .qa{grid-template-columns:1fr 120px 0}.wrow{flex-wrap:wrap}}
+
+/* --- μισή οθόνη (mobile) --- */
+#halfbtn{display:none;position:fixed;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(22,26,46,.94);color:var(--tx);font-size:20px;box-shadow:0 6px 20px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#halfbtn.on{background:var(--s2);border-color:var(--mu)}
+#halfcover{display:none}
+@media(max-width:859px){
+ #halfbtn{display:flex;align-items:center;justify-content:center}
+ html.half{--half:50vh;--half:50svh;scroll-padding-top:calc(var(--half) + 60px)}
+ html.half body{padding-top:var(--half)}
+ html.half .top{top:var(--half)}
+ html.half #halfcover{display:block;position:fixed;left:0;right:0;top:0;height:var(--half);z-index:30;background:var(--bg,#0e1120)}
+}
 </style>
 </head>
 <body>
@@ -897,6 +909,15 @@ function go(t,anchor){
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
 renderSOS();renderEx();qmenu();renderExams();
 go(location.hash.slice(1)||'sos');
+</script>
+<div id="halfcover"></div>
+<button id="halfbtn" type="button" aria-label="Μισή οθόνη" title="Μισή οθόνη">⬇</button>
+<script>
+(()=>{const b=document.getElementById('halfbtn'),h=document.documentElement;
+ const set=on=>{h.classList.toggle('half',on);b.classList.toggle('on',on);b.textContent=on?'⬆':'⬇';b.setAttribute('aria-label',on?'Κανονική οθόνη':'Μισή οθόνη');try{localStorage.setItem('half',on?'1':'')}catch(e){}};
+ try{if(localStorage.getItem('half'))set(true)}catch(e){}
+ b.onclick=()=>{const y=scrollY;set(!h.classList.contains('half'));scrollTo({top:y})};
+})();
 </script>
 </body>
 </html>
