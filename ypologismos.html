@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1120">
+<title>Θεωρία Υπολογισμού · Ultra SOS</title>
+<style>
+:root{
+ --bg:#0e1120;--s1:#161a2e;--s2:#1e2340;--s3:#272d52;--line:#2b3157;
+ --tx:#e9ecf8;--mu:#9aa3c4;--ac:#8aa4ff;--ac2:#b493ff;--ok:#3ed598;--bad:#ff6b7a;--warn:#ffc65c;
+ --r:16px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,system-ui,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+a{color:var(--ac)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px}
+/* top */
+.top{position:sticky;top:0;z-index:20;background:rgba(14,17,32,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-weight:800;color:#0e1120;flex:none}
+.ttl{flex:1;min-width:0}.ttl b{display:block;font-size:16px;line-height:1.2}.ttl small{color:var(--mu);font-size:12.5px}
+.ring{width:44px;height:44px;flex:none;position:relative}.ring svg{transform:rotate(-90deg)}.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;font-weight:700}
+.tabs{display:none}
+/* bottom nav */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(22,26,46,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;color:var(--mu);font-size:11.5px;font-weight:600}
+.bnav button i{font-style:normal;font-size:21px;line-height:1}
+.bnav button.on{color:var(--tx);background:var(--s2)}
+@media(min-width:860px){
+ body{padding-bottom:40px}.bnav{display:none}
+ .tabs{display:flex;gap:4px;background:var(--s1);padding:4px;border-radius:12px;border:1px solid var(--line)}
+ .tabs button{padding:7px 14px;border-radius:9px;color:var(--mu);font-weight:600;font-size:14px}.tabs button.on{background:var(--s3);color:var(--tx)}
+}
+/* common */
+.view{display:none;padding-top:18px}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:26px;line-height:1.2;margin:6px 0 6px;letter-spacing:-.02em}
+.lead{color:var(--mu);margin:0 0 16px;font-size:15px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 12px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--s3);color:var(--mu);letter-spacing:.02em}
+.pill.hot{background:rgba(255,107,122,.16);color:#ff97a2}.pill.warm{background:rgba(255,198,92,.14);color:var(--warn)}.pill.cool{background:rgba(138,164,255,.15);color:var(--ac)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:12px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#0e1120;font-weight:700}
+.btn.ghost{background:var(--s2);color:var(--tx);border:1px solid var(--line)}
+.btn.sm{min-height:38px;padding:0 13px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.f{font-family:var(--mono);background:#0b0e1b;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7;overflow-x:auto;white-space:pre-wrap}
+.f b{color:var(--ac)}
+.trap{border-left:3px solid var(--bad);background:rgba(255,107,122,.08);padding:9px 12px;border-radius:0 10px 10px 0;font-size:14.5px;margin:10px 0}
+.tip{border-left:3px solid var(--ok);background:rgba(62,213,152,.08);padding:9px 12px;border-radius:0 10px 10px 0;font-size:14.5px;margin:10px 0}
+ul.k{margin:8px 0;padding-left:20px}ul.k li{margin:4px 0}
+table.t{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}table.t th{color:var(--mu);font-weight:600}
+.scroll{overflow-x:auto}
+/* SOS */
+.prog{height:8px;background:var(--s2);border-radius:9px;overflow:hidden;margin:4px 0 18px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--ac));transition:width .3s}
+.sos{padding:0;overflow:hidden}
+.sos>summary{list-style:none;display:flex;gap:12px;align-items:center;padding:14px 16px;cursor:pointer}
+.sos>summary::-webkit-details-marker{display:none}
+.num{width:30px;height:30px;border-radius:9px;background:var(--s3);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.sos.done .num{background:var(--ok);color:#0e1120}
+.sos .h{flex:1;min-width:0}.sos .h b{display:block;font-size:16px;line-height:1.3}
+.chev{color:var(--mu);transition:transform .2s}.sos[open] .chev{transform:rotate(90deg)}
+.sos .body{padding:0 16px 16px;border-top:1px solid var(--line)}
+.check{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:12px;background:var(--s2);font-weight:600}
+.check input{width:22px;height:22px;accent-color:var(--ok)}
+/* exercises */
+.ex h3{margin:0 0 4px;font-size:17px}
+.stmt{background:var(--s2);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px}
+.stmt .v{font-family:var(--mono);color:var(--warn);font-weight:700}
+.mine{display:none;border:1px dashed var(--warn);border-radius:12px;padding:10px 14px;margin:-4px 0 12px}.mine.on{display:block}.mine .mh{font-weight:700;margin-bottom:8px}.stmt.edit .v input,.stmt.edit .v select{font:700 15px var(--mono);color:var(--warn);background:#0b0e1b;border:1.5px solid var(--warn);border-radius:8px;padding:3px 6px;text-align:center;min-height:32px;max-width:60vw}.stmt.edit .v select{text-align:left}.stmt.edit .v input.bad{border-color:var(--bad)}.stmt.edit{line-height:2.1}.merr{color:var(--warn);font-size:14px;margin:6px 0;min-height:1em}
+.qa{display:grid;grid-template-columns:1fr 130px 44px;gap:8px;align-items:center;margin:8px 0}
+.qa label{font-size:14.5px}
+.qa input{width:100%;min-height:44px;background:#0b0e1b;border:1.5px solid var(--line);border-radius:10px;color:var(--tx);font:600 16px var(--mono);padding:0 10px;text-align:right}
+.qa input:focus{outline:none;border-color:var(--ac)}
+.qa input.ok{border-color:var(--ok);background:rgba(62,213,152,.08)}.qa input.bad{border-color:var(--bad);background:rgba(255,107,122,.08)}
+.qa .u{font-size:13px;color:var(--mu)}
+.steps{margin-top:12px;display:none}.steps.on{display:block}
+.steps ol{margin:0;padding-left:20px}.steps li{margin:6px 0;font-size:14.5px}.steps code{font-family:var(--mono);color:var(--ac);font-size:13.5px}
+.res{font-weight:700;margin-top:8px;min-height:1.4em}
+.seqgrid{display:grid;grid-template-columns:1fr;gap:6px;margin:10px 0}
+.seqgrid .qa{grid-template-columns:28px 1fr 96px;margin:0}
+.seqgrid .qa span.i{color:var(--mu);font-family:var(--mono);font-size:13px}
+@media(max-width:480px){.qa{grid-template-columns:1fr 112px 38px}}
+.jump{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}.jump::-webkit-scrollbar{display:none}
+.jump button{white-space:nowrap;background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:600;color:var(--mu)}
+/* quiz */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--mu)}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#0e1120}
+.qmeta{display:flex;justify-content:space-between;color:var(--mu);font-size:13.5px;font-weight:600}
+.qbar{height:6px;background:var(--s2);border-radius:9px;overflow:hidden;margin:8px 0 16px}.qbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .3s}
+.qtext{font-size:18.5px;font-weight:700;line-height:1.45;margin:0 0 14px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--s2);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin:9px 0;font-size:15.5px;line-height:1.45}
+.opt .l{width:26px;height:26px;border-radius:8px;background:var(--s3);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.opt.ok{border-color:var(--ok);background:rgba(62,213,152,.1)}.opt.ok .l{background:var(--ok);color:#0e1120}
+.opt.bad{border-color:var(--bad);background:rgba(255,107,122,.1)}.opt.bad .l{background:var(--bad);color:#0e1120}
+.opt:disabled{cursor:default}
+.expl{background:var(--s2);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14.5px}
+.big{font-size:56px;font-weight:800;line-height:1;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;margin:8px 0}
+.wrong{border-top:1px solid var(--line);padding:10px 0;font-size:14.5px}.wrong b{color:var(--ok)}
+/* booklet */
+.search{width:100%;min-height:48px;background:var(--s1);border:1.5px solid var(--line);border-radius:14px;color:var(--tx);font-size:16px;padding:0 14px;margin-bottom:12px}
+.search:focus{outline:none;border-color:var(--ac)}
+.pg{padding:0;overflow:hidden}.pg>summary{list-style:none;padding:13px 16px;cursor:pointer;display:flex;gap:12px;align-items:center}.pg>summary::-webkit-details-marker{display:none}
+.pg .body{padding:0 12px 12px}.pg img{width:100%;height:auto;border-radius:10px;background:#fff;display:block}
+.pg pre{white-space:pre-wrap;font:13.5px/1.6 var(--mono);color:var(--mu);background:#0b0e1b;border-radius:10px;padding:12px;margin:10px 0 0;max-height:420px;overflow:auto}
+mark{background:var(--warn);color:#0e1120;border-radius:3px}
+.foot{color:var(--mu);font-size:13px;text-align:center;padding:24px 0}
+
+.sos .body h4{font-size:15px;color:var(--ac);margin:18px 0 6px;text-transform:none}
+.sos .body p{margin:8px 0;font-size:15.5px}
+.ana{background:var(--s2);border-radius:12px;padding:10px 13px;font-size:15px!important;color:#d9ddf2}
+.fx{display:flex;gap:12px;align-items:flex-start;background:var(--s2);border-radius:12px;padding:11px 13px;margin:8px 0}
+.fx .e{flex:none;min-width:52px;font-weight:800;font-size:17px;color:var(--warn)}
+.fx .m{font-size:15px;line-height:1.5}
+.exm{background:rgba(138,164,255,.08);border:1px solid rgba(138,164,255,.25);border-radius:14px;padding:13px 14px;margin:14px 0;font-size:15px}
+.exm .exh{font-weight:800;margin-bottom:6px;color:var(--ac)}
+.exm ol{padding-left:20px;margin:8px 0}.exm li{margin:7px 0}.exm small{color:var(--mu)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.two>div{background:var(--s2);border-radius:12px;padding:11px 12px;font-size:14.5px;line-height:1.5}
+@media(max-width:420px){.two{grid-template-columns:1fr}}
+.steps code{font-family:inherit!important;font-weight:800;color:var(--ok)!important;font-size:inherit!important}
+.steps li{line-height:1.55}
+.fa{display:block;margin:10px auto;width:100%;height:auto}
+.fa .st{fill:#0b0e1b;stroke:var(--ac);stroke-width:1.8}
+.fa .st2{fill:none;stroke:var(--ac);stroke-width:1.4}
+.fa .ed{fill:none;stroke:#9aa3c4;stroke-width:1.5}
+.fa text{font:600 13px var(--mono);text-anchor:middle;dominant-baseline:central}
+.fa .sl{fill:var(--tx)}
+.fa .lb{fill:var(--warn);paint-order:stroke;stroke:#161a2e;stroke-width:4px;stroke-linejoin:round}
+.stmt .fa .lb{stroke:#1e2340}
+.yn{display:flex;gap:6px;flex:none}.yn button{min-height:38px;padding:0 13px;border-radius:10px;background:var(--s3);font-weight:700;font-size:14px}
+.yn button.on{background:var(--ac);color:#0e1120}.yn button.ok{background:var(--ok);color:#0e1120}.yn button.bad{background:var(--bad);color:#0e1120}
+table.tin td{padding:5px 4px}
+table.tin input:not([type]){width:100%;min-width:64px;min-height:38px;background:#0b0e1b;border:1.5px solid var(--line);border-radius:8px;color:var(--tx);font:600 14px var(--mono);padding:0 8px}
+table.tin input[type=checkbox]{width:22px;height:22px;accent-color:var(--ok)}
+.ok:not(.opt):not(button){border-color:var(--ok)!important;background:rgba(62,213,152,.08)!important}
+.bad:not(.opt):not(button){border-color:var(--bad)!important;background:rgba(255,107,122,.08)!important}
+.inl{min-height:44px;background:#0b0e1b;border:1.5px solid var(--line);border-radius:10px;color:var(--tx);font:600 15px var(--mono);padding:0 10px;width:100%}
+.inl:focus,table.tin input:focus{outline:none;border-color:var(--ac)}
+.cfg{font-family:var(--mono);font-size:14px;line-height:2}
+.cfg u{text-decoration:none;background:var(--warn);color:#0e1120;border-radius:3px;padding:0 2px}
+.wrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.wrow .w{font:700 17px var(--mono);word-break:break-all}
+.q{margin:16px 0 2px;font-weight:800;color:var(--ac);font-size:14px}
+details.sol>summary{cursor:pointer;color:var(--ok);font-weight:700;padding:4px 0 8px;font-size:14.5px}
+.sl{background:#0b0e1b;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:15px;line-height:1.6}
+.steps p{font-size:14.5px;margin:6px 0}
+.ex .qa{grid-template-columns:1fr 150px 0}
+@media(max-width:480px){.ex .qa{grid-template-columns:1fr 120px 0}.wrow{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div class="logo">Θ</div>
+ <div class="ttl"><b>Θεωρία Υπολογισμού</b><small>Αυτόματα & Πολυπλοκότητα · Ultra SOS</small></div>
+ <nav class="tabs" id="tabs"></nav>
+ <div class="ring" title="Πρόοδος SOS"><svg width="44" height="44"><circle cx="22" cy="22" r="18" stroke="#272d52" stroke-width="5" fill="none"/><circle id="ringc" cx="22" cy="22" r="18" stroke="url(#g)" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1"/><defs><linearGradient id="g"><stop offset="0" stop-color="#3ed598"/><stop offset="1" stop-color="#8aa4ff"/></linearGradient></defs></svg><span id="ringt">0%</span></div>
+</div></header>
+
+<main class="wrap">
+ <section class="view" id="v-sos">
+  <h1>Ultra SOS ⚡</h1>
+  <p class="lead">Με σειρά προτεραιότητας, βάσει των θεμάτων Ιουνίου 2025, Σεπτεμβρίου 2025, Προόδου και Ιουνίου 2026. Άνοιξε το καθένα, δες το λυμένο θέμα, κάνε την άσκηση και πάτα «Το έμαθα».</p>
+  <div class="prog"><i id="sosbar" style="width:0"></i></div>
+  <div id="soslist"></div>
+ </section>
+
+ <section class="view" id="v-ex">
+  <h1>Ασκήσεις 🧮</h1>
+  <p class="lead">Κάθε φορά που πατάς «Νέα άσκηση» βγαίνει καινούργιο αυτόματο, λέξη ή μηχανή. Λύσε, πάτα «Έλεγχος» και μετά δες τη λύση όπως τη γράφεις στο γραπτό.</p>
+  <div class="jump" id="exjump"></div>
+  <div id="exlist"></div>
+ </section>
+
+ <section class="view" id="v-quiz">
+  <h1>Τεστ 📝</h1>
+  <p class="lead">Πολλαπλής επιλογής σε όλη την ύλη, συν όλα τα Σωστό/Λάθος των τελευταίων εξετάσεων. Κάθε απάντηση έχει εξήγηση, και στο τέλος ξαναπαίζεις μόνο όσα έχασες.</p>
+  <div class="card" id="quiz"></div>
+ </section>
+
+ <section class="view" id="v-th">
+  <h1>Παλιά θέματα 📄</h1>
+  <p class="lead">Τα θέματα όπως έπεσαν. Προσπάθησε πρώτα μόνη σου και μετά άνοιξε τη λύση.</p>
+  <div id="exams"></div>
+ </section>
+ <p class="foot">Καλή επιτυχία αύριο 🍀</p>
+</main>
+
+<nav class="bnav" id="bnav"></nav>
+
+<script>
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const W=w=>w===''?'ε':w;
+
+/* ---------- σχεδίαση αυτομάτων (SVG) ----------
+   sp = {s:[{id,l,s:start,f:final,x,y}], e:[[from,to,label]], gap, bend:{'a>b':n}} */
+function FA(sp){
+ const S=sp.s,R=19,pos={},idx={};
+ S.forEach((s,i)=>{pos[s.id]={x:s.x!=null?s.x:60+i*(sp.gap||118),y:s.y!=null?s.y:90};idx[s.id]=i});
+ const g={};sp.e.forEach(([a,b,l])=>{const k=a+'>'+b;(g[k]=g[k]||[]).push(l)});
+ const xs=S.map(s=>pos[s.id].x),ys=S.map(s=>pos[s.id].y);
+ let minx=Math.min(...xs)-66,maxx=Math.max(...xs)+40,miny=Math.min(...ys)-80,maxy=Math.max(...ys)+30;
+ const ext=(x,y)=>{minx=Math.min(minx,x-16);maxx=Math.max(maxx,x+16);miny=Math.min(miny,y-14);maxy=Math.max(maxy,y+14)};
+ let o='';
+ for(const k in g){
+  const [a,b]=k.split('>'),lab=g[k].join(','),P=pos[a],Q=pos[b];
+  if(a===b){o+=`<path class="ed" d="M${P.x-9} ${P.y-R+2} C${P.x-34} ${P.y-70} ${P.x+34} ${P.y-70} ${P.x+9} ${P.y-R+2}" marker-end="url(#ar)"/><text class="lb" x="${P.x}" y="${P.y-64}">${lab}</text>`;continue}
+  const dx=Q.x-P.x,dy=Q.y-P.y,d=Math.hypot(dx,dy),nx=-dy/d,ny=dx/d;
+  const steps=P.y===Q.y?Math.max(1,Math.round(Math.abs(dx)/(sp.gap||118))):1;const rev=g[b+'>'+a];
+  let bend=sp.bend&&sp.bend[k]!=null?sp.bend[k]:((rev||(!sp.free&&steps>1))?-(rev&&steps===1?22:44+30*Math.max(0,steps-2)):0);
+  const mx=(P.x+Q.x)/2,my=(P.y+Q.y)/2,cx=mx+nx*bend*2,cy=my+ny*bend*2;
+  const nrm=(x,y)=>{const l=Math.hypot(x,y)||1;return[x/l,y/l]};
+  const [sx,sy]=nrm(cx-P.x,cy-P.y),[ex,ey]=nrm(cx-Q.x,cy-Q.y);
+  const x1=P.x+sx*R,y1=P.y+sy*R,x2=Q.x+ex*(R+1),y2=Q.y+ey*(R+1);
+  const off=bend<=0?-11:11;const lx=mx+nx*(bend+off),ly=my+ny*(bend+off);ext(lx,ly);
+  o+=`<path class="ed" d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" marker-end="url(#ar)"/><text class="lb" x="${lx}" y="${ly}">${lab}</text>`;
+ }
+ S.forEach(s=>{const P=pos[s.id];
+  if(s.s)o+=`<path class="ed" d="M${P.x-52} ${P.y} L${P.x-R-1} ${P.y}" marker-end="url(#ar)"/>`;
+  o+=`<circle class="st" cx="${P.x}" cy="${P.y}" r="${R}"/>`+(s.f?`<circle class="st2" cx="${P.x}" cy="${P.y}" r="${R-4}"/>`:'')+`<text class="sl" x="${P.x}" y="${P.y}">${s.l!=null?s.l:s.id}</text>`});
+ const w=maxx-minx,h=maxy-miny;
+ return `<svg class="fa" viewBox="${minx} ${miny} ${w} ${h}" style="max-width:${w}px"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3c4"/></marker></defs>${o}</svg>`;
+}
+/* ---------- SOS θεωρία ---------- */
+const SOS=[
+{id:'map',t:'Ο χάρτης: τι πέφτει και πώς βαθμολογείται',f:'hot',fl:'Διάβασέ το πρώτο',ex:'x-q',h:`
+<h4>Η δομή του γραπτού (Φουστούκου, ίδια κάθε φορά)</h4>
+<div class="scroll"><table class="t"><tr><th>Θέμα</th><th>Τι ζητάει</th><th>Μονάδες</th></tr>
+<tr><td><b>I</b></td><td>Κανονικές εκφράσεις, DFA/NFA, ντετερμινιστικοποίηση, γινόμενο, DFA → κ.ε.</td><td>36–40</td></tr>
+<tr><td><b>II</b></td><td>Λήμμα άντλησης: «η λέξη αντλείται / δεν αντλείται», Σ/Λ με διόρθωση</td><td>8–14</td></tr>
+<tr><td><b>III</b></td><td>Μηχανή Turing: γράψε τα βήματα (configurations), πες τι κάνει, άλλαξε μεταβάσεις</td><td>16–20</td></tr>
+<tr><td><b>IV</b></td><td>Αναγωγή με τη μηχανή M<sub>w</sub>: ποια γλώσσα αναγνωρίζει, ορισμός αναγωγής</td><td>12–16</td></tr>
+<tr><td><b>V</b></td><td>15–16 δηλώσεις Σωστό/Λάθος, αιτιολόγηση μόνο στα λάθος</td><td>18–20</td></tr></table></div>
+<div class="tip">💡 Τα Θέματα I και V μαζί είναι πάνω από το μισό γραπτό. Αν έχεις λίγο χρόνο: SOS 2–6, μετά Τεστ → «Σ/Λ εξετάσεων».</div>
+<h4>Η ιεραρχία των γλωσσών (θα τη χρειαστείς σε όλα τα Σ/Λ)</h4>
+<div class="f">Κανονικές  ⊂  Χωρίς συμφραζόμενα  ⊂  Αποφασίσιμες  ⊂  Αναγνωρίσιμες  ⊂  Όλες
+  (DFA/NFA/κ.ε.)   (γραμματική/στοίβα)   (TM που σταματά πάντα)   (TM)
+                                   P ⊆ NP ⊆ Αποφασίσιμες</div>
+<p>Όλα τα «⊂» είναι <b>γνήσια</b>: a<sup>n</sup>b<sup>n</sup> είναι CFL όχι κανονική · a<sup>n</sup>b<sup>n</sup>c<sup>n</sup> αποφασίσιμη όχι CFL · A<sub>TM</sub> αναγνωρίσιμη όχι αποφασίσιμη · A̅<sub>TM</sub> ούτε αναγνωρίσιμη.</p>
+<h4>Κλειστότητα (ποιες πράξεις «κρατάνε» την κατηγορία)</h4>
+<div class="scroll"><table class="t"><tr><th></th><th>∪</th><th>∩</th><th>συμπλήρωμα</th><th>παράθεση, *</th></tr>
+<tr><td>Κανονικές</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr>
+<tr><td>Χωρίς συμφραζόμενα</td><td>✔</td><td>✘</td><td>✘</td><td>✔</td></tr>
+<tr><td>Αποφασίσιμες</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr>
+<tr><td>Αναγνωρίσιμες</td><td>✔</td><td>✔</td><td>✘</td><td>✔</td></tr></table></div>
+<div class="trap">⚠️ Η κλειστότητα λέει «κανονική πράξη κανονική = κανονική». <b>Δεν</b> λέει τίποτα για μη κανονικές: η ένωση δύο μη κανονικών μπορεί να είναι κανονική (L ∪ L̄ = Σ*). Και το <b>υποσύνολο</b> κανονικής δεν είναι απαραίτητα κανονική ({a<sup>n</sup>b<sup>n</sup>} ⊂ Σ*).</div>`},
+
+{id:'re',t:'Κανονικές εκφράσεις: διάβασμα και «ανήκει η λέξη;»',f:'hot',fl:'Κάθε εξεταστική',ex:'x-mem',h:`
+<h4>Οι τρεις πράξεις</h4>
+<ul class="k"><li><b>R ∪ S</b>: ή το ένα ή το άλλο.</li><li><b>RS</b> (παράθεση): ένα κομμάτι από R και αμέσως μετά ένα από S.</li><li><b>R*</b>: κόλλησε 0 ή περισσότερα κομμάτια από R. Άρα <b>το ε ανήκει πάντα</b> στο R*.</li></ul>
+<p>Προτεραιότητα: πρώτα *, μετά παράθεση, μετά ∪. Δηλαδή ab* = a(b*) και a∪bc = a∪(bc).</p>
+<h4>Πώς ελέγχεις αν μια λέξη ανήκει στο (X ∪ Y ∪ …)*</h4>
+<p>Προσπαθείς να την <b>κόψεις σε κομμάτια</b> που το καθένα ταιριάζει σε κάποιο από τα X, Y, … Αρκεί <b>ένας</b> τρόπος να πετύχει.</p>
+<div class="exm"><div class="exh">📘 Πρόοδος 2026: η abbbab στην (ab*∪b)*, 3 τρόποι</div>
+<ol><li>abbb · ab</li><li>a · b · b · b · a · b &nbsp;<small>(a = ab⁰)</small></li><li>ab · b · b · ab</li></ol>
+Και ποια γλώσσα είναι; Αφού κάθε γράμμα μόνο του είναι κομμάτι (a και b), είναι <b>όλες οι λέξεις, Σ*</b>.</div>
+<div class="trap">⚠️ Ιούνιος 2026, Θ.V.1: «η bbaaaaaa δεν παράγεται από το (ba∪aaa∪b)* γιατί χωρίζεται σε b·ba·aaa·aa». <b>ΛΑΘΟΣ</b>: ένας αποτυχημένος χωρισμός δεν αποδεικνύει τίποτα. Υπάρχει ο b·b·aaa·aaa που πετυχαίνει.</div>
+<h4>Ταυτότητες που πέφτουν συνέχεια</h4>
+<div class="f"><b>(a*b*)*</b> = (a∪b)* = Σ*        κάθε γράμμα είναι κομμάτι a¹b⁰ ή a⁰b¹
+<b>(ab*∪b)*</b> = Σ*
+<b>a*∪b*</b> ⊊ (a∪b)*              η ab ανήκει μόνο στο δεύτερο
+<b>a*b*</b> = λέξεις χωρίς «ba»     πρώτα όλα τα a, μετά όλα τα b
+<b>∅*</b> = {ε}     <b>ε*</b> = {ε}     R∅ = ∅     R∪∅ = R</div>
+<div class="exm"><div class="exh">📘 Ιούνιος 2026, Θ.1 Α.1: τι παράγει η (a ∪ ba*ba*b)*</div>
+Κάθε κομμάτι είναι είτε <b>a</b> (0 b) είτε <b>b a* b a* b</b> (ακριβώς 3 b, με όσα a θέλουμε ανάμεσα). Άρα: <b>όλες οι λέξεις όπου το πλήθος των b είναι πολλαπλάσιο του 3</b> (και το 0). Τα a είναι ελεύθερα.<br>
+Α.4: η (a*ba*ba*b)* δεν παράγει την <b>a</b> (κάθε κομμάτι της έχει 3 b), ενώ κάθε δική της λέξη ανήκει και στην πρώτη. Άρα η 2η είναι <b>γνήσιο υποσύνολο</b>.</div>`},
+
+{id:'dfa',t:'Σχεδίαση DFA και «τι σημαίνει κάθε κατάσταση»',f:'hot',fl:'Κάθε εξεταστική',ex:'x-dfa',h:`
+<h4>Η μέθοδος</h4>
+<p>Κάθε κατάσταση = <b>τι πρέπει να θυμάμαι</b> για όσα διάβασα μέχρι τώρα. Γράψε δίπλα στην καθεμία μια φράση («έχω δει 0, περιμένω 1»). Σε DFA <b>κάθε κατάσταση έχει ακριβώς μία μετάβαση για κάθε σύμβολο</b>. Αν κάτι «δεν επιτρέπεται», το στέλνεις σε <b>καταβόθρα</b> (κατάσταση που δεν φεύγεις ποτέ και δεν είναι τελική).</p>
+<div class="exm"><div class="exh">📘 Ιούνιος 2026, Θ.1 C: λέξεις που τελειώνουν σε 01</div>
+${FA({s:[{id:'q0',s:1},{id:'q1'},{id:'q2',f:1}],e:[['q0','q0','1'],['q0','q1','0'],['q1','q1','0'],['q1','q2','1'],['q2','q1','0'],['q2','q0','1']]})}
+<ul class="k"><li><b>q0</b>: δεν έχω αρχή του μοτίβου.</li><li><b>q1</b>: το τελευταίο σύμβολο ήταν 0, περιμένω 1.</li><li><b>q2</b> (τελική): η λέξη μόλις τελείωσε σε 01.</li></ul>
+<small>Από q2 με 0 πάω στο q1 (νέα αρχή μοτίβου), με 1 στο q0 («11» χαλάει).</small></div>
+<div class="exm"><div class="exh">📘 Πλήθος b πολλαπλάσιο του 3 (μετρητής mod 3)</div>
+${FA({s:[{id:'q0',s:1,f:1},{id:'q1'},{id:'q2'}],e:[['q0','q0','a'],['q1','q1','a'],['q2','q2','a'],['q0','q1','b'],['q1','q2','b'],['q2','q0','b']],bend:{'q2>q0':-50}})}
+qi = «έχω δει πλήθος b με υπόλοιπο i». Το a δεν αλλάζει τίποτα.</div>
+<h4>«Υπάρχει DFA με 2 καταστάσεις;» (Myhill–Nerode)</h4>
+<p>Βρες <b>k λέξεις που ανά δύο διακρίνονται</b>: για κάθε ζευγάρι υπάρχει μια συνέχεια z που τη μία την κάνει δεκτή και την άλλη όχι. Τότε το DFA χρειάζεται <b>τουλάχιστον k καταστάσεις</b> (αλλιώς δύο θα κατέληγαν στην ίδια κατάσταση και θα συμπεριφέρονταν ίδια).</p>
+<div class="exm"><div class="exh">Παράδειγμα: mod 3 → διαλέγω ε, b, bb</div><ul class="k"><li><b>ε vs b</b>, συνέχεια bb: bb ∉ L, bbb ∈ L ✓</li><li><b>ε vs bb</b>, συνέχεια b: b ∉ L, bbb ∈ L ✓</li><li><b>b vs bb</b>, συνέχεια b: bb ∉ L, bbb ∈ L ✓</li></ul>Ανά δύο διακρίνονται ⇒ χρειάζονται ≥ 3 καταστάσεις, άρα με 2 δεν γίνεται.</div>
+<div class="trap">⚠️ Ένα DFA <b>δεν κάνει ποτέ ατέρμονο υπολογισμό</b>: διαβάζει ένα σύμβολο ανά βήμα και σταματάει όταν τελειώσει η λέξη, ακόμα και αν είναι σε καταβόθρα (Σ/Λ σε κάθε εξεταστική).</div>`},
+
+{id:'nfa',t:'NFA, ε-μεταβάσεις, δένδρο υπολογισμού',f:'hot',fl:'Κάθε εξεταστική',ex:'x-sub',h:`
+<h4>Τι αλλάζει στο NFA</h4>
+<ul class="k"><li>Από μια κατάσταση με ένα σύμβολο μπορεί να έχω <b>0, 1 ή πολλές</b> μεταβάσεις: δ : Q × Σ<sub>ε</sub> → P(Q).</li>
+<li><b>ε-μετάβαση</b>: αλλάζω κατάσταση χωρίς να διαβάσω τίποτα.</li>
+<li>Δέχεται τη w αν <b>υπάρχει έστω ένα</b> μονοπάτι που διαβάζει όλη τη w και τελειώνει σε τελική.</li></ul>
+<h4>Τα 3 είδη μονοπατιών στο δένδρο υπολογισμού</h4>
+<ul class="k"><li><b>Επιτυχημένο</b>: διάβασε όλη τη λέξη, τελειώνει σε τελική.</li><li><b>Αποτυχημένο</b>: διάβασε όλη τη λέξη, τελειώνει σε μη τελική.</li><li><b>Σταματά πριν</b>: «κολλάει» (δεν υπάρχει μετάβαση) πριν τελειώσει η λέξη.</li></ul>
+<div class="exm"><div class="exh">📘 Σεπτ. 2025, Θ.I.2: NFA 2 καταστάσεων για a*b*</div>
+${FA({s:[{id:'q0',s:1,f:1},{id:'q1',f:1}],e:[['q0','q0','a'],['q0','q1','ε'],['q1','q1','b']]})}
+Διαβάζω όσα a θέλω στο q0, «πηδάω» με ε στο q1 και διαβάζω όσα b θέλω. Ένα b στο q0 ή ένα a στο q1 → το μονοπάτι σταματά.</div>
+<h4>Παράθεση L<sub>1</sub>L<sub>2</sub> με NFA (Πρόοδος 2026, Θ.4)</h4>
+<p>Βάζεις τα A<sub>1</sub>, A<sub>2</sub> δίπλα-δίπλα και <b>ε από κάθε τελική του A<sub>1</sub> στην αρχική του A<sub>2</sub></b>. Τελικές μένουν <b>μόνο του A<sub>2</sub></b>. Κάθε επιτυχημένο μονοπάτι για τη w = ένας χωρισμός <b>w = xy</b> με x ∈ L<sub>1</sub> (το διαβάζει το A<sub>1</sub>) και y ∈ L<sub>2</sub> (το διαβάζει το A<sub>2</sub>). Ένα αποτυχημένο ή κομμένο μονοπάτι = ένας χωρισμός όπου το x ∉ L<sub>1</sub> ή το y ∉ L<sub>2</sub>.</p>
+<div class="f">Ένωση L1 ∪ L2: νέα αρχική με ε προς τις δύο αρχικές (τελικές: όλων)
+Παράθεση L1 L2:  ε από τελικές A1 → αρχική A2  (τελικές: μόνο του A2)
+Αστέρι L*:       νέα αρχική ΚΑΙ τελική, ε προς παλιά αρχική, ε από τελικές πίσω στην παλιά αρχική</div>
+<div class="trap">⚠️ «Ένα πεπερασμένο αυτόματο δεν μπορεί να δεχτεί το ε αν δεν έχει ε-μετάβαση»: <b>ΛΑΘΟΣ</b>. Αρκεί η αρχική να είναι τελική.</div>`},
+
+{id:'sub',t:'Ντετερμινιστικοποίηση NFA → DFA',f:'hot',fl:'Κάθε εξεταστική',ex:'x-sub',h:`
+<h4>Ο αλγόριθμος σε 4 κινήσεις</h4>
+<ol class="k"><li><b>E(S)</b> = το S μαζί με ό,τι φτάνεις με ε-μεταβάσεις (ε-κλειστότητα).</li>
+<li><b>Αρχική του DFA</b> = E({αρχική του NFA}).</li>
+<li>Για κάθε νέα κατάσταση S και κάθε σύμβολο c: μάζεψε όπου πάνε <b>όλα</b> τα στοιχεία του S με c, και πάρε το E(). Αν είναι καινούργιο σύνολο, γράψε νέα γραμμή στον πίνακα.</li>
+<li><b>Τελικές του DFA</b> = όσα σύνολα περιέχουν <b>τουλάχιστον μία</b> τελική του NFA.</li></ol>
+<div class="exm"><div class="exh">📘 Σεπτ. 2025, Θ.I.3: το NFA του a*b* (προηγούμενη ενότητα)</div>
+<div class="scroll"><table class="t"><tr><th>DFA κατάσταση</th><th>a</th><th>b</th><th>Τελική;</th></tr>
+<tr><td>→ {q0,q1} = E({q0})</td><td>E({q0}) = {q0,q1}</td><td>E({q1}) = {q1}</td><td>ναι</td></tr>
+<tr><td>{q1}</td><td>∅</td><td>{q1}</td><td>ναι</td></tr>
+<tr><td>∅ (καταβόθρα)</td><td>∅</td><td>∅</td><td>όχι</td></tr></table></div>
+${FA({s:[{id:'A',l:'01',s:1,f:1},{id:'B',l:'1',f:1},{id:'C',l:'∅'}],e:[['A','A','a'],['A','B','b'],['B','B','b'],['B','C','a'],['C','C','a,b']]})}
+<small>Ετικέτες: 01 = {q0,q1}, 1 = {q1}.</small><br>
+<b>Γράψε στο γραπτό:</b> «Αρχική = E({q0}) = {q0,q1} γιατί από q0 φτάνω με ε στο q1. Τελικές = {q0,q1}, {q1} γιατί περιέχουν τελική του NFA.»</div>
+<div class="tip">💡 Κράτα μόνο τις καταστάσεις που <b>φτάνεις από την αρχική</b> (αυτό ζητάει πάντα η εκφώνηση). Με n καταστάσεις NFA, το DFA έχει το πολύ 2<sup>n</sup>.</div>
+<div class="trap">⚠️ Μην ξεχνάς το E() <b>και μετά</b> από κάθε μετάβαση, όχι μόνο στην αρχική. Και αν βγει ∅, είναι κανονική κατάσταση (καταβόθρα) που γράφεται στον πίνακα.</div>`},
+
+{id:'prod',t:'Καρτεσιανό γινόμενο (∪, ∩) και συμπλήρωμα',f:'hot',fl:'Σχεδόν πάντα',ex:'x-prod',h:`
+<h4>Γινόμενο</h4>
+<p>Τρέχεις τα δύο DFA <b>ταυτόχρονα</b>. Κατάσταση = ζευγάρι (p, q). Μετάβαση: δ((p,q), c) = (δ<sub>1</sub>(p,c), δ<sub>2</sub>(q,c)). Αρχική: (αρχική<sub>1</sub>, αρχική<sub>2</sub>).</p>
+<div class="two"><div><b>Ένωση L<sub>1</sub>∪L<sub>2</sub></b><br>Τελικές: (p,q) με p τελική <b>Ή</b> q τελική.</div><div><b>Τομή L<sub>1</sub>∩L<sub>2</sub></b><br>Τελικές: (p,q) με p τελική <b>ΚΑΙ</b> q τελική.</div></div>
+<div class="exm"><div class="exh">📘 Ιούνιος 2026, Θ.1 B.2</div>
+A<sub>1</sub>: άρτιο πλήθος b (καταστάσεις p0 τελική, p1). A<sub>2</sub>: περιττό πλήθος b (r0, r1 τελική). Το a δεν αλλάζει τίποτα.<br>
+Προσβάσιμες: (p0,r0) αρχική, (p1,r1). Δηλαδή με b πηγαίνουν η μία στην άλλη, με a μένουν.<br>
+<b>Y (∪)</b>: και οι δύο τελικές → αναγνωρίζει <b>Σ*</b>. <b>Z (∩)</b>: καμία τελική → αναγνωρίζει <b>∅</b>.<br>
+(i) Κάθε αριθμός είναι άρτιος ή περιττός, ποτέ και τα δύο. (ii) Στο Y όλες οι προσβάσιμες είναι τελικές, στο Z καμία.</div>
+<h4>Συμπλήρωμα</h4>
+<p>Σε <b>πλήρες DFA</b> (με καταβόθρα αν χρειάζεται): αντιστρέφεις τελικές ↔ μη τελικές.</p>
+<div class="trap">⚠️ Σε <b>NFA</b> αυτό ΔΕΝ δουλεύει (μια λέξη μπορεί να έχει ένα επιτυχημένο και ένα αποτυχημένο μονοπάτι). Πρώτα ντετερμινιστικοποίηση, μετά αντιστροφή.</div>
+<div class="exm"><div class="exh">📘 Πρόοδος 2026, Θ.3: Γ = «τουλάχιστον ένα a ΚΑΙ το πολύ ένα b»</div>
+Γ = Γ<sub>1</sub> ∩ Γ<sub>2</sub>, Γ<sub>1</sub> = «≥1 a» (2 καταστάσεις), Γ<sub>2</sub> = «≤1 b» (r1: 0 b, r2: 1 b, r3: καταβόθρα). A = γινόμενο, 6 καταστάσεις, τελικές (q2,r1), (q2,r2).<br>
+Για abb: γ<sub>1</sub> = q1→q2→q2→q2 (επιτυχ.), γ<sub>2</sub> = r1→r1→r2→r3 (αποτυχ.), γ = (q1,r1)→(q2,r1)→(q2,r2)→(q2,r3) (αποτυχ.). Το γ φτιάχνεται «ζευγαρώνοντας» τα γ<sub>1</sub>, γ<sub>2</sub> θέση-θέση, και τα γ<sub>1</sub>, γ<sub>2</sub> βγαίνουν παίρνοντας την 1η / 2η συντεταγμένη.<br>
+Συμπλήρωμα: «κανένα a <b>Ή</b> τουλάχιστον δύο b». Τρόποι: (α) αντιστροφή τελικών στο A, (β) De Morgan: Γ̄ = Γ̄<sub>1</sub> ∪ Γ̄<sub>2</sub>, αντιστρέφεις στα A<sub>1</sub>, A<sub>2</sub> και κάνεις γινόμενο με ∪.</div>`},
+
+{id:'thom',t:'Κ.Ε. → NFA με τη γνωστή κατασκευή',f:'warm',fl:'Συχνά',ex:'x-mem',h:`
+<h4>Οι κανόνες</h4>
+<ul class="k"><li><b>Σύμβολο a</b>: 2 καταστάσεις, (αρχική) —a→ (τελική).</li>
+<li><b>R ∪ S</b>: <b>νέα</b> αρχική με ε προς τις αρχικές του R και του S. <small>(+1 κατάσταση)</small></li>
+<li><b>RS</b>: ε από τις τελικές του R στην αρχική του S. Τελικές μόνο του S. <small>(+0)</small></li>
+<li><b>R*</b>: <b>νέα</b> αρχική που είναι και τελική, ε προς την αρχική του R, και ε από τις τελικές του R πίσω στην αρχική του R. <small>(+1)</small></li></ul>
+<div class="exm"><div class="exh">📘 Πρόοδος 2026, Θ.1 Γ(ii): πόσες καταστάσεις για (10∪100∪101)*;</div>
+<ol><li>Κάθε σύμβολο: 2 καταστάσεις. 10 → 4, 100 → 6, 101 → 6 (οι παραθέσεις δεν προσθέτουν).</li>
+<li>Ένωση των 3: 4+6+6 = 16, +1 νέα αρχική (ή +2 αν κάνεις δύο δυαδικές ενώσεις) → 17 (18).</li>
+<li>Αστέρι: +1 → <b>18</b> (ή 19). Γράψε ποια σύμβαση ακολουθείς.</li></ol>
+<b>Με το χέρι με 3 καταστάσεις (Γ(i)):</b>
+${FA({s:[{id:'q0',s:1,f:1},{id:'q1'},{id:'q2'}],e:[['q0','q1','1'],['q1','q0','0'],['q1','q2','0'],['q2','q0','0,1']],bend:{'q2>q0':-50}})}
+10: q0→q1→q0 · 100: q0→q1→q2→q0 · 101: q0→q1→q2→q0.</div>
+<div class="exm"><div class="exh">📘 Σεπτ. 2025, Θ.I.4–5: (a*·b*)*</div>
+Γνωστή κατασκευή: NFA για a* (νέα αρχική+τελική, ε, βρόχος a), όμοια για b*, ε από τις τελικές του a* στην αρχική του b*, και στο τέλος το αστέρι (νέα αρχική/τελική, ε προς τα μέσα, ε από τις τελικές πίσω).<br>
+Με 3 καταστάσεις: (a*b*)* = Σ*, οπότε π.χ.
+${FA({s:[{id:'q0',s:1,f:1},{id:'q1',f:1},{id:'q2',f:1}],e:[['q0','q1','ε'],['q1','q1','a'],['q1','q2','ε'],['q2','q2','b'],['q2','q0','ε']],bend:{'q2>q0':-50}})}</div>`},
+
+{id:'gnfa',t:'DFA → Κ.Ε. (αφαίρεση καταστάσεων)',f:'warm',fl:'Σχεδόν πάντα',ex:'x-mem',h:`
+<h4>Ο αλγόριθμος</h4>
+<ol class="k"><li>Πρόσθεσε <b>νέα αρχική s</b> με ε προς την παλιά αρχική και <b>νέα μοναδική τελική f</b> με ε από όλες τις παλιές τελικές.</li>
+<li>Πολλές ακμές p→q τις κάνεις μία με ∪.</li>
+<li>Αφαίρεσε μία-μία τις παλιές καταστάσεις (q<sub>rip</sub>). Για κάθε ζευγάρι p → q<sub>rip</sub> → q:</li></ol>
+<div class="f">νέα ετικέτα p→q  =  R1 (R2)* R3  ∪  R4
+R1 = p→q_rip     R2 = βρόχος στο q_rip     R3 = q_rip→q     R4 = η παλιά p→q (αν υπάρχει)</div>
+<div class="exm"><div class="exh">📘 Σεπτ. 2025, Θ.I.8: DFA C</div>
+${FA({s:[{id:'q1',s:1},{id:'q2',f:1}],e:[['q1','q1','0'],['q1','q2','1'],['q2','q2','1'],['q2','q1','0']]})}
+<ol><li>Πρόσθεσε s —ε→ q1 και q2 —ε→ f.</li>
+<li><b>Αφαίρεση q1</b> (βρόχος 0): s→q2 = ε·0*·1 = <b>0*1</b>. q2→q2 = 1 ∪ 0·0*·1 = <b>1 ∪ 00*1</b>.</li>
+<li><b>Αφαίρεση q2</b>: s→f = 0*1 (1 ∪ 00*1)* ε.</li></ol>
+Κ.ε.: <b>0*1(1∪00*1)*</b>. Με λόγια (8b): <b>όλες οι λέξεις που τελειώνουν σε 1</b> (το q2 σημαίνει «το τελευταίο ήταν 1»). Απλούστερη ισοδύναμη: (0∪1)*1.</div>
+<div class="exm"><div class="exh">📘 «Χωρίς αλγόριθμο» (Σεπτ. 2025, Θ.I.6–7)</div>
+6. 1 (βρόχος 0,1) —1→ 2 —0,ε→ 3 —1→ 4 (τελική, βρόχος 0,1): <b>(0∪1)*1(0∪ε)1(0∪1)*</b> = λέξεις που περιέχουν 11 ή 101.<br>
+7. Η αρχική 1 είναι τελική με βρόχο 0,1: διαβάζει ήδη τα πάντα, άρα <b>(0∪1)* = Σ*</b>. Ο κύκλος 1→2→3→1 δεν προσθέτει τίποτα.</div>`},
+
+{id:'pump',t:'Λήμμα άντλησης',f:'hot',fl:'Κάθε εξεταστική (Θέμα II)',ex:'x-pump',h:`
+<h4>Η διατύπωση</h4>
+<div class="f">Αν L κανονική ⇒ ∃ p ≥ 1 ώστε ∀ w ∈ L με |w| ≥ p,
+   ∃ χωρισμός w = xyz με  |xy| ≤ p,  y ≠ ε,  και  ∀ i ≥ 0:  x yⁱ z ∈ L</div>
+<div class="two"><div><b>«Η w αντλείται»</b><br>Αρκεί να βρεις <b>ΕΝΑΝ</b> χωρισμό που δουλεύει για όλα τα i.</div><div><b>«Η w ΔΕΝ αντλείται»</b><br>Πρέπει να δείξεις ότι <b>ΚΑΘΕ</b> χωρισμός (με |xy| ≤ p, y ≠ ε) αποτυγχάνει για κάποιο i.</div></div>
+<div class="trap">⚠️ Το κλασικό λάθος που σου δίνουν για διόρθωση (Ιούνιος 2026, Θ.ΙΙ): «δεν αντλείται γιατί με x = ε, y = a<sup>p</sup> το xz ∉ L». <b>ΛΑΘΟΣ</b>: έδειξε ότι αποτυγχάνει <b>ένας</b> χωρισμός, όχι όλοι.</div>
+<h4>Το πρότυπο απόδειξης «η L δεν είναι κανονική»</h4>
+<div class="exm"><div class="exh">📘 Λ = {w ∈ {a,b}* | ίσο πλήθος a και b} (Σεπτ. 2025, Θ.ΙΙ)</div>
+<ol><li>Έστω ότι η Λ είναι κανονική, με αριθμό άντλησης p.</li>
+<li>Παίρνω w = a<sup>p</sup>b<sup>p</sup> ∈ Λ, |w| = 2p ≥ p.</li>
+<li>Για κάθε χωρισμό με |xy| ≤ p: τα x, y είναι μέσα στα πρώτα p γράμματα, δηλαδή <b>μόνο a</b>. Άρα y = a<sup>k</sup> με k ≥ 1.</li>
+<li>Με i = 2: xy²z = a<sup>p+k</sup>b<sup>p</sup> ∉ Λ. Άρα η w δεν αντλείται.</li>
+<li>Αντίφαση με το λήμμα ⇒ η Λ <b>δεν</b> είναι κανονική.</li></ol>
+(ii) «Η (ab)<sup>p</sup> δεν αντλείται»: <b>ΛΑΘΟΣ</b>. Με x = ε, y = ab (|xy| = 2 ≤ p για p ≥ 2): xyⁱz = (ab)<sup>p−1+i</sup> έχει πάντα ίσα a και b. Αυτή η λέξη αντλείται, οπότε δεν μας χρησιμεύει (γι' αυτό διαλέγουμε a<sup>p</sup>b<sup>p</sup>).</div>
+<h4>Συντομεύσεις με κλειστότητα</h4>
+<ul class="k"><li><b>Συμπλήρωμα:</b> Λ' = «όχι ίσο πλήθος» = Λ̄. Αν η Λ' ήταν κανονική, θα ήταν και η Λ = (Λ')̄. Άτοπο ⇒ Λ' μη κανονική.</li>
+<li><b>Ένωση:</b> Λ ∪ Λ' = Σ* → <b>κανονική</b>, παρόλο που και οι δύο δεν είναι.</li>
+<li><b>Τομή:</b> Λ ∩ a*b* = {a<sup>n</sup>b<sup>n</sup>}. Αν η Λ ήταν κανονική, η τομή θα ήταν κανονική. Άτοπο.</li></ul>
+<div class="trap">⚠️ Το λήμμα είναι <b>αναγκαία</b> συνθήκη, όχι ικανή. Αν μια γλώσσα «περνάει» το τεστ, δεν αποδεικνύεται ότι είναι κανονική. Για να δείξεις ότι <b>είναι</b> κανονική, φτιάχνεις DFA ή κ.ε.</div>`},
+
+{id:'tm',t:'Μηχανές Turing: βήματα, αλγόριθμος, 2 ταινίες',f:'hot',fl:'Κάθε εξεταστική (Θέμα III)',ex:'x-tm',h:`
+<h4>Πώς διαβάζεις μια μετάβαση</h4>
+<div class="f">(q, a) → (q', b, R)    «στην q διαβάζοντας a: γράψε b, πήγαινε δεξιά, γίνε q'»
+2 ταινίες: (q,(a1,a2)) → (q',(b1,b2),(R,S))    S = μένει στη θέση της</div>
+<h4>Configuration (φάση)</h4>
+<p>Γράφεις (κατάσταση, ταινία) και <b>υπογραμμίζεις</b> το κελί της κεφαλής. Π.χ. (q0, ⊔a<u>a</u>b⊔) = στην q0 με την κεφαλή στο 2ο a. Κάθε βήμα: «⊢».</p>
+<div class="exm"><div class="exh">📘 Σεπτ. 2025, Θ.ΙΙΙ.Β: η M με είσοδο aab</div>
+<div class="f">(q0,σ)→(q0,σ,R)   (q0,⊔)→(q1,⊔,L)   (q1,σ)→(q1,⊔,L)   (q1,⊔)→(q2,⊔,R)
+(q2,⊔)→(q3,a,R)   (q3,⊔)→(q4,a,R)   (q4,⊔)→(q_acc,a,R)</div>
+<div class="cfg">(q0, ⊔<u>a</u>ab⊔) ⊢ (q0, ⊔a<u>a</u>b⊔) ⊢ (q0, ⊔aa<u>b</u>⊔) ⊢ (q0, ⊔aab<u>⊔</u>)<br>
+⊢ (q1, ⊔aa<u>b</u>⊔) ⊢ (q1, ⊔a<u>a</u>⊔⊔) ⊢ (q1, ⊔<u>a</u>⊔⊔⊔) ⊢ (q1, <u>⊔</u>⊔⊔⊔⊔)<br>
+⊢ (q2, ⊔<u>⊔</u>⊔⊔⊔) ⊢ (q3, ⊔a<u>⊔</u>⊔⊔) ⊢ (q4, ⊔aa<u>⊔</u>⊔) ⊢ (q_acc, ⊔aaa<u>⊔</u>)</div>
+<b>1β. Τι κάνει:</b> πηγαίνει στο τέλος της εισόδου, γυρίζει προς τα αριστερά <b>σβήνοντας</b> κάθε γράμμα, και μετά γράφει <b>aaa</b> και αποδέχεται. Υπολογίζει τη συνάρτηση f(w) = aaa για κάθε μη κενή w.</div>
+<div class="exm"><div class="exh">📘 Ιούνιος 2026, Θ.ΙΙΙ: μηχανή 2 ταινιών</div>
+Πηγαίνει δεξιά στην 1η ταινία ως το τέλος (μεταβ. 2), κάνει ένα βήμα αριστερά (μεταβ. 3), μετά διαβάζει την 1η <b>ανάποδα</b> και γράφει κάθε γράμμα στη 2η που πηγαίνει δεξιά (μεταβ. 4). Στο κενό πριν την είσοδο σταματά.<br>
+Τέλος: 1η ταινία = <b>w</b> (κεφαλή στο πρώτο σύμβολο της w, αφού η μετάβαση 5 πάει R), 2η = <b>w<sup>R</sup></b>. Χρόνος <b>O(n)</b>: 1 + n + 1 + n + 1 = 2n+3 βήματα.<br>
+Για να μείνει κενή η 1η: οι 4α, 4β γίνονται <b>(q1,(σ,⊔)) → (q1,(⊔,σ),(L,R))</b>.</div>
+<h4>Αλγόριθμοι που ζητάνε «περιληπτικά»</h4>
+<ul class="k"><li><b>Αποφασίζει ww<sup>R</sup></b> (1 ταινία): διάβασε το πρώτο γράμμα, σημείωσέ το (X), πήγαινε στο τελευταίο μη σημειωμένο. Αν διαφέρει → reject. Αλλιώς σημείωσέ το και γύρνα. Όταν σημειωθούν όλα → accept. Αν μείνει ένα μόνο του (περιττό μήκος) → reject. Χρόνος O(n²).</li>
+<li><b>Υπολογίζει w → ww<sup>R</sup></b>: παίρνει το τελευταίο μη σημειωμένο γράμμα της w, το σημειώνει και το γράφει στο τέλος της ταινίας. Επαναλαμβάνει προς τα αριστερά. Στο τέλος ξε-σημειώνει τα γράμματα της w. (Με 2 ταινίες: αντιγραφή ανάποδα, όπως στον Ιούνιο 2026.)</li>
+<li><b>Αποφασίζει 0<sup>n</sup>1<sup>n</sup></b>: σβήσε ένα 0, πήγαινε και σβήσε το αντίστοιχο 1, γύρνα. Αν περισσέψει 0 ή 1 ή βρεις 0 μετά από 1 → reject.</li></ul>
+<div class="tip">💡 Πολυταινιακή ≡ μονοταινιακή (με τετραγωνική επιβάρυνση). Μη ντετερμινιστική ≡ ντετερμινιστική (σε δύναμη, όχι σε χρόνο).</div>`},
+
+{id:'red',t:'Αναγωγές με τη μηχανή M_w (Θέμα IV)',f:'hot',fl:'Κάθε εξεταστική',ex:'x-red',h:`
+<h4>Ορισμός (τον ζητάνε αυτολεξεί)</h4>
+<p>Η Turing-υπολογίσιμη f : Σ* → Σ* είναι <b>αναγωγή από την A στη B</b> (A ≤<sub>m</sub> B) αν <b>για κάθε w: w ∈ A ⇔ f(w) ∈ B</b>. Το «Turing-υπολογίσιμη» σημαίνει ότι υπάρχει TM που με είσοδο w <b>σταματά πάντα</b> με το f(w) στην ταινία.</p>
+<h4>Η συνταγή σε 3 βήματα</h4>
+<ol class="k"><li><b>L(M<sub>w</sub>) όταν η M δέχεται τη w</b>: συνήθως Σ* ή S.</li>
+<li><b>L(M<sub>w</sub>) όταν η M δεν δέχεται τη w</b>: συνήθως S ή ∅.</li>
+<li>Βρες μια ιδιότητα που έχει η 1η γλώσσα και <b>δεν</b> έχει η 2η. Η B = {⟨T⟩ | η L(T) έχει αυτή την ιδιότητα}. Τότε f(⟨M,w⟩) = ⟨M<sub>w</sub>⟩ είναι αναγωγή <b>A<sub>TM</sub> ≤ B</b>, άρα η B είναι <b>μη αποφασίσιμη</b>.</li></ol>
+<div class="scroll"><table class="t"><tr><th>Η M<sub>w</sub> με είσοδο x</th><th>M δέχεται w</th><th>M όχι</th><th>Ανάγεται σε</th></tr>
+<tr><td>x ∈ S → accept, αλλιώς τρέξε M(w)</td><td>Σ*</td><td>S</td><td>ALL<sub>TM</sub>, ή REGULAR<sub>TM</sub> αν S μη κανονική</td></tr>
+<tr><td>x ∉ S → reject, αλλιώς τρέξε M(w)</td><td>S</td><td>∅</td><td>NE<sub>TM</sub> (L≠∅), ή «μη κανονική» αν S μη κανονική</td></tr>
+<tr><td>αγνόησε x, τρέξε M(w)</td><td>Σ*</td><td>∅</td><td>ALL<sub>TM</sub>, NE<sub>TM</sub>, «άπειρη»…</td></tr></table></div>
+<div class="exm"><div class="exh">📘 Ιούνιος 2026, Θ.IV: x = 01 → accept, αλλιώς τρέξε M(w)</div>
+1. M δέχεται w ⇒ L = <b>Σ*</b>. M δεν δέχεται w ⇒ L = <b>{01}</b>.<br>
+3. A<sub>1</sub> = A<sub>TM</sub>, A<sub>2</sub> = ALL<sub>TM</sub> = {⟨T⟩ | L(T) = Σ*}.<br>
+Έλεγχος (i): ⟨M,w⟩ ∈ A<sub>TM</sub> ⇒ L(T<sub>M,w</sub>) = Σ* ⇒ ∈ ALL<sub>TM</sub>. ⟨M,w⟩ ∉ A<sub>TM</sub> ⇒ L = {01} ≠ Σ* ⇒ ∉ ALL<sub>TM</sub>. (ii): η f απλώς γράφει την περιγραφή της T<sub>M,w</sub>, δεν τρέχει την M, άρα σταματά πάντα.<br>
+4. A<sub>TM</sub> = «δέχεται η M τη w;», μη επιλύσιμο. ALL<sub>TM</sub> = «δέχεται η T όλες τις λέξεις;», μη επιλύσιμο: αν λυνόταν, μέσω της f θα λυνόταν και το A<sub>TM</sub>.</div>
+<div class="exm"><div class="exh">📘 Σεπτ. 2025, Θ.IV: με REVERSE = {ww<sup>R</sup>} (CFL, όχι κανονική)</div>
+<b>1a</b> (x ∈ REVERSE → accept): i) Σ*, ii) REVERSE. iii) w = bab, M = «ίσο πλήθος a, b»: η bab έχει 1 a, 2 b → η M απορρίπτει. Η ab ∉ REVERSE (ab<sup>R</sup> = ba ≠ ab), άρα η M<sub>bab</sub> τρέχει την M στη bab → απορρίπτει. <b>Δεν</b> δέχεται την ab.<br>
+<b>1c</b>: L1 = REGULAR<sub>TM</sub> = {⟨T⟩ | L(T) κανονική}: Σ* κανονική, REVERSE όχι. (Δουλεύει και ALL<sub>TM</sub>.)<br>
+<b>2a</b> (x ∉ REVERSE → reject): i) REVERSE, ii) ∅. <b>2b</b>: L2 = {⟨T⟩ | L(T) ≠ ∅} (ή «L(T) μη κανονική»). <b>2γ</b>: όχι αποφασίσιμη, γιατί A<sub>TM</sub> ≤ L2. <b>2δ</b>: «δέχεται η T τουλάχιστον μία λέξη;», μη επιλύσιμο.</div>
+<div class="trap">⚠️ Η κατεύθυνση: για να δείξεις ότι η B είναι δύσκολη, ανάγεις <b>το γνωστό δύσκολο (A<sub>TM</sub>) στη B</b>, όχι ανάποδα. A ≤ B: «η B είναι τουλάχιστον τόσο δύσκολη όσο η A».</div>`},
+
+{id:'dec',t:'Αποφασίσιμο, αναγνωρίσιμο, A_TM',f:'warm',fl:'Σ/Λ κάθε φορά',ex:'x-q',h:`
+<div class="two"><div><b>Turing-αναγνωρίσιμη</b><br>Υπάρχει TM που <b>δέχεται</b> ακριβώς τις λέξεις της L. Στις άλλες μπορεί να απορρίψει <b>ή να τρέχει για πάντα</b>.</div><div><b>Turing-αποφασίσιμη</b><br>Υπάρχει TM (αποφασιστής) που <b>σταματά πάντα</b>: accept αν w ∈ L, reject αλλιώς.</div></div>
+<ul class="k"><li><b>A<sub>TM</sub></b> = {⟨M,w⟩ | η M δέχεται τη w}: αναγνωρίσιμη (απλώς τρέξε την M), <b>όχι αποφασίσιμη</b>. Αποδείχθηκε με <b>διαγωνοποίηση</b>, όχι με αναγωγή.</li>
+<li><b>L αποφασίσιμη ⇔ L και L̄ αναγνωρίσιμες.</b> Άρα το A̅<sub>TM</sub> = {⟨M,w⟩ | η M δεν δέχεται τη w} <b>δεν είναι καν αναγνωρίσιμο</b>.</li>
+<li>Αποφασίσιμα: A<sub>DFA</sub>, A<sub>NFA</sub>, E<sub>DFA</sub>, EQ<sub>DFA</sub>, A<sub>CFG</sub>, E<sub>CFG</sub>, κάθε CFL, κάθε πρόβλημα NP (π.χ. ΚΛΙΚΑ).</li>
+<li>Μη αποφασίσιμα: A<sub>TM</sub>, HALT<sub>TM</sub>, E<sub>TM</sub>, ALL<sub>TM</sub>, REGULAR<sub>TM</sub>, EQ<sub>TM</sub> (το EQ<sub>TM</sub> ούτε αναγνωρίσιμο ούτε συμπλήρωμα αναγνωρίσιμο).</li>
+<li><b>Απαριθμητής</b>: TM <b>χωρίς είσοδο</b> με εκτυπωτή, που τυπώνει λέξεις. L αναγνωρίσιμη ⇔ κάποιος απαριθμητής την τυπώνει.</li>
+<li><b>Θέση Church–Turing</b>: «αλγόριθμος» = μηχανή Turing που σταματά πάντα. Οι αποφασίσιμες γλώσσες είναι ακριβώς όσες λύνονται με αλγόριθμο.</li></ul>
+<h4>Αναγωγές: τι συμπεραίνεις</h4>
+<div class="f">A ≤ B  και  B αποφασίσιμη     ⇒  A αποφασίσιμη
+A ≤ B  και  A ΜΗ αποφασίσιμη  ⇒  B ΜΗ αποφασίσιμη
+A ≤ B  και  B αναγνωρίσιμη    ⇒  A αναγνωρίσιμη</div>
+<div class="trap">⚠️ «Υπάρχει αναγωγή HALT ≤ ΚΛΙΚΑ»: <b>ΛΑΘΟΣ</b>. Η ΚΛΙΚΑ είναι αποφασίσιμη, άρα αν υπήρχε, θα αποφασιζόταν και το HALT. Το αντίθετο ισχύει: κάθε αποφασίσιμη ανάγεται στο A<sub>TM</sub> (π.χ. SAT ≤ A<sub>TM</sub> είναι <b>σωστό</b>).</div>`},
+
+{id:'np',t:'P, NP, NP-πληρότητα',f:'warm',fl:'Σ/Λ κάθε φορά',ex:'x-q',h:`
+<ul class="k"><li><b>P</b>: λύνονται από <b>ντετερμινιστική</b> TM σε πολυωνυμικό χρόνο. Κάθε κανονική και κάθε CFL είναι στο P.</li>
+<li><b>NP</b>: έχουν <b>επαληθευτή πολυωνυμικού χρόνου</b> (ντετερμινιστική TM που με είσοδο w και «πιστοποιητικό» c ελέγχει γρήγορα). Ισοδύναμα: τις αποφασίζει <b>μη ντετερμινιστική</b> TM σε πολυωνυμικό χρόνο: «μάντεψε» (1η φάση) και «έλεγξε ντετερμινιστικά» (2η φάση).</li>
+<li>NTM πολυωνυμικού χρόνου = <b>κάθε κλάδος</b> του δένδρου τερματίζει σε πολυωνυμικά βήματα (το ύψος του δένδρου). Όχι «όλο το δένδρο σε πολυωνυμικό χρόνο».</li>
+<li><b>A ≤<sub>p</sub> B</b>: αναγωγή που υπολογίζεται σε πολυωνυμικό χρόνο. Αν B ∈ P ⇒ A ∈ P (όχι ανάποδα!).</li>
+<li><b>NP-πλήρης</b>: ανήκει στο NP <b>και</b> κάθε γλώσσα του NP ανάγεται πολυωνυμικά σε αυτή. Παραδείγματα: SAT (Cook–Levin), 3SAT, ΚΛΙΚΑ, VERTEX-COVER, HAMPATH, SUBSET-SUM.</li>
+<li>Αν <b>μία</b> NP-πλήρης ∈ P ⇒ P = NP. Γι' αυτό: αν P ≠ NP, καμία NP-πλήρης δεν είναι κανονική (οι κανονικές είναι στο P).</li></ul>
+<div class="trap">⚠️ Τα NP-πλήρη <b>είναι</b> αποφασίσιμα (εκθετικά, με brute force), άρα και αναγνωρίσιμα. Και ακόμα κι αν P = NP, το A<sub>TM</sub> παραμένει μη επιλύσιμο: η πολυπλοκότητα αφορά μόνο αποφασίσιμα προβλήματα.</div>`},
+
+{id:'cfg',t:'Γραμματικές χωρίς συμφραζόμενα (σύντομα)',f:'cool',fl:'Μόνο σε Σ/Λ',ex:'x-q',h:`
+<ul class="k"><li>CFG: κανόνες A → (λέξη από μεταβλητές και τερματικά). Π.χ. <b>S → aSb | ε</b> παράγει {a<sup>n</sup>b<sup>n</sup>}.</li>
+<li>Αναγνωρίζονται από <b>αυτόματα στοίβας</b> (PDA): NFA + στοίβα. Γι' αυτό η REVERSE = {ww<sup>R</sup>} αναγνωρίζεται από αυτόματο στοίβας αλλά όχι από πεπερασμένο.</li>
+<li>Κάθε κανονική είναι CFL. Κάθε CFL είναι αποφασίσιμη (και στο P, με τον αλγόριθμο CYK).</li>
+<li>Κλειστές ως προς ∪, παράθεση, *. <b>Όχι</b> ως προς ∩ και συμπλήρωμα.</li>
+<li>Παράδειγμα γραμματικής για ww<sup>R</sup>: S → aSa | bSb | ε.</li></ul>`}
+];
+function renderSOS(){
+ const done=ls.get('th-sos',{});
+ $('#soslist').innerHTML=SOS.map((s,i)=>`<details class="card sos${done[s.id]?' done':''}" id="s-${s.id}"><summary><div class="num">${done[s.id]?'✓':i+1}</div><div class="h"><b>${s.t}</b><span class="pill ${s.f}">${s.fl}</span></div><span class="chev">›</span></summary><div class="body">${s.h}
+ <div class="row" style="margin-top:12px"><button class="btn sm" data-go="${s.ex}">${s.ex==='x-q'?'📝 Κάνε το τεστ':'🧮 Κάνε άσκηση'}</button></div>
+ <label class="check"><input type="checkbox" data-s="${s.id}" ${done[s.id]?'checked':''}> Το έμαθα</label></div></details>`).join('');
+ document.querySelectorAll('[data-s]').forEach(c=>c.onchange=()=>{const d=ls.get('th-sos',{});d[c.dataset.s]=c.checked;ls.set('th-sos',d);const el=c.closest('.sos');el.classList.toggle('done',c.checked);el.querySelector('.num').textContent=c.checked?'✓':SOS.findIndex(x=>x.id===c.dataset.s)+1;prog();if(c.checked){el.open=false;const nx=el.nextElementSibling;if(nx&&!nx.classList.contains('done')){nx.open=true;setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'start'}),80)}}});
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='x-q')go('quiz');else go('ex',g)});
+ prog();
+}
+function prog(){const d=ls.get('th-sos',{});const n=SOS.filter(s=>d[s.id]).length,p=Math.round(n/SOS.length*100);$('#sosbar').style.width=p+'%';$('#ringt').textContent=p+'%';$('#ringc').style.strokeDashoffset=113.1*(1-p/100)}
+/* ---------- ΑΣΚΗΣΕΙΣ (γεννήτριες) ---------- */
+const skey=s=>s.join(',');
+const sfmt=s=>s.length?'{'+s.join(',')+'}':'∅';
+const pset=str=>{str=String(str).trim();if(!str)return null;const m=str.match(/\d/g)||[];return [...new Set(m.map(Number))].sort((a,b)=>a-b)};
+const resMsg=(box,ok,tot)=>{const r=box.querySelector('.res');r.textContent=ok===tot?'🎉 Όλα σωστά!':`${ok}/${tot} σωστά`;r.style.color=ok===tot?'var(--ok)':'var(--warn)'};
+const mark=(el,g)=>{el.classList.toggle('ok',g);el.classList.toggle('bad',!g)};
+const btns=(extra='')=>`<div class="res"></div><div class="row"><button class="btn sm" data-a="chk">✓ Έλεγχος</button><button class="btn sm ghost" data-a="sol">💡 Λύση</button><button class="btn sm ghost" data-a="new">🎲 Νέα άσκηση</button>${extra}</div>`;
+function ynWire(box){box.querySelectorAll('.yn').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.remove('on','ok','bad'));b.classList.add('on');g.dataset.v=b.dataset.v}))}
+const yn=(id,a='Ναι',b='Όχι')=>`<div class="yn" data-id="${id}"><button data-v="1">${a}</button><button data-v="0">${b}</button></div>`;
+function ynCheck(g,right){const v=g.dataset.v;g.querySelectorAll('button').forEach(b=>{b.classList.remove('ok','bad');if(b.dataset.v===v)b.classList.add(v===right?'ok':'bad')});return v===right}
+
+/* 1. Ανήκει η λέξη στην κ.ε.; */
+const RX=[
+ {r:'(a∪ba*ba*b)*',al:'ab',parts:['a','ba*ba*b'],d:'Το πλήθος των b είναι πολλαπλάσιο του 3 (τα a ελεύθερα).'},
+ {r:'(ab*∪b)*',al:'ab',parts:['ab*','b'],d:'Όλες οι λέξεις (Σ*): κάθε γράμμα μόνο του είναι κομμάτι.'},
+ {r:'a*b*',al:'ab',d:'Πρώτα όλα τα a, μετά όλα τα b: δεν εμφανίζεται ποτέ «ba».'},
+ {r:'a*∪b*',al:'ab',d:'Μόνο a ή μόνο b (ή η κενή).'},
+ {r:'(10∪100∪101)*',al:'01',parts:['10','100','101'],d:'Λέξεις που κόβονται σε κομμάτια 10, 100, 101.'},
+ {r:'(ba∪aaa∪b)*',al:'ab',parts:['ba','aaa','b'],d:'Λέξεις που κόβονται σε κομμάτια ba, aaa, b.'},
+ {r:'(a(cd)*b)*',al:'abcd',parts:['a(cd)*b'],d:'Κομμάτια που αρχίζουν με a, τελειώνουν με b και ενδιάμεσα έχουν μόνο cd…cd.'},
+ {r:'(a∪b)*abb',al:'ab',d:'Λέξεις που τελειώνουν σε abb.'},
+ {r:'(0∪1)*1(0∪ε)1(0∪1)*',al:'01',d:'Λέξεις που περιέχουν 11 ή 101.'},
+ {r:'0*1(1∪00*1)*',al:'01',d:'Λέξεις που τελειώνουν σε 1.'},
+ {r:'(ab)*bbb',al:'ab',d:'Κάποια ab ab … και στο τέλος ακριβώς bbb.'},
+ {r:'(0∪1)*00(0∪1)*',al:'01',d:'Λέξεις που περιέχουν 00.'},
+ {r:'(b*ab*a)*b*',al:'ab',parts:null,d:'Άρτιο πλήθος a.'},
+ {r:'(a∪ε)(ba)*(b∪ε)',al:'ab',d:'a και b εναλλάξ: δεν έχει ούτε aa ούτε bb.'}
+];
+const toJS=r=>new RegExp('^(?:'+r.replace(/∪/g,'|').replace(/ε/g,'')+')$');
+function allWords(al,max){let out=[''],lay=[''];for(let L=1;L<=max;L++){lay=lay.flatMap(w=>[...al].map(c=>w+c));out=out.concat(lay)}return out}
+function splitStar(w,parts){const P=parts.map(toJS),memo={};const f=i=>{if(i===w.length)return[];if(i in memo)return memo[i];memo[i]=null;for(let j=w.length;j>i;j--){if(P.some(p=>p.test(w.slice(i,j)))){const r=f(j);if(r){memo[i]=[w.slice(i,j)].concat(r);return memo[i]}}}return null};return f(0)}
+function exMem(box){
+ const R=pick(RX),re=toJS(R.r),ws=allWords(R.al,R.al.length>2?6:8);
+ const yes=shuf(ws.filter(w=>re.test(w)&&w.length>=2)),no=shuf(ws.filter(w=>!re.test(w)&&w.length>=2&&w.length<=8));
+ const nn=Math.min(2,no.length);let L=shuf([...yes.slice(0,4-nn),...no.slice(0,nn)]);if(Math.random()<.25)L[0]='';
+ const ans=L.map(w=>re.test(w));
+ box.innerHTML=`<div class="stmt">Κανονική έκφραση: <span class="v">${R.r}</span> &nbsp;στο Σ = {${[...R.al].join(',')}}<br>Ποιες λέξεις παράγονται;</div>
+ ${L.map((w,i)=>`<div class="wrow"><span class="w">${W(w)}</span>${yn(i)}</div>`).join('')}${btns()}
+ <div class="steps"><p><b>Η γλώσσα:</b> ${R.d}</p><ol>${L.map((w,i)=>{let ex='';if(R.parts){const s=splitStar(w,R.parts);ex=s?(s.length?'χωρισμός: '+s.join(' · '):'το ε ανήκει πάντα σε R*'):'δεν υπάρχει κανένας χωρισμός σε επιτρεπτά κομμάτια'}return `<li><b>${W(w)}</b>: ${ans[i]?'✅ ανήκει':'❌ δεν ανήκει'}${ex?' · '+ex:''}</li>`}).join('')}</ol></div>`;
+ ynWire(box);
+ box.querySelector('[data-a=chk]').onclick=()=>{let ok=0;box.querySelectorAll('.yn').forEach((g,i)=>{if(ynCheck(g,ans[i]?'1':'0'))ok++});resMsg(box,ok,L.length)};
+ return R;
+}
+
+/* 2. Τρέξε το DFA */
+const DF=[
+ {n:'Λέξεις που τελειώνουν σε 01',al:'01',f:['q0','q1','q2'],F:['q2'],d:{q0:{0:'q1',1:'q0'},q1:{0:'q1',1:'q2'},q2:{0:'q1',1:'q0'}}},
+ {n:'Πλήθος b πολλαπλάσιο του 3',al:'ab',f:['q0','q1','q2'],F:['q0'],d:{q0:{a:'q0',b:'q1'},q1:{a:'q1',b:'q2'},q2:{a:'q2',b:'q0'}},bend:{'q2>q0':-50}},
+ {n:'Λέξεις που τελειώνουν σε 1 (DFA C, Σεπτ. 2025)',al:'01',f:['q1','q2'],F:['q2'],d:{q1:{0:'q1',1:'q2'},q2:{0:'q1',1:'q2'}}},
+ {n:'Λέξεις που περιέχουν 00',al:'01',f:['q0','q1','q2'],F:['q2'],d:{q0:{0:'q1',1:'q0'},q1:{0:'q2',1:'q0'},q2:{0:'q2',1:'q2'}}},
+ {n:'a* ∪ b* (Ιούνιος 2025)',al:'ab',f:['q0','qa','qb','qt'],F:['q0','qa','qb'],d:{q0:{a:'qa',b:'qb'},qa:{a:'qa',b:'qt'},qb:{a:'qt',b:'qb'},qt:{a:'qt',b:'qt'}},pos:{q0:[60,120],qa:[190,50],qb:[190,190],qt:[330,120]}},
+ {n:'Ξεκινά με a και τελειώνει σε b',al:'ab',f:['q0','q1','q2','qt'],F:['q2'],d:{q0:{a:'q1',b:'qt'},q1:{a:'q1',b:'q2'},q2:{a:'q1',b:'q2'},qt:{a:'qt',b:'qt'}},pos:{q0:[60,90],q1:[190,90],q2:[320,90],qt:[60,230]}},
+ {n:'Άρτιο πλήθος a',al:'ab',f:['e','o'],F:['e'],d:{e:{a:'o',b:'e'},o:{a:'e',b:'o'}}}
+];
+function dfaSVG(D){const e=[];D.f.forEach(q=>[...D.al].forEach(c=>e.push([q,D.d[q][c],c])));return FA({s:D.f.map((q,i)=>({id:q,s:i===0,f:D.F.includes(q),x:D.pos&&D.pos[q][0],y:D.pos&&D.pos[q][1]})),e,bend:D.bend,free:!!D.pos})}
+function exDfa(box){
+ const D=pick(DF),len=rnd(4,7);let w='';for(let i=0;i<len;i++)w+=pick([...D.al]);
+ const path=[D.f[0]];for(const c of w)path.push(D.d[path[path.length-1]][c]);const acc=D.F.includes(path[path.length-1]);
+ box.innerHTML=`<div class="stmt">${dfaSVG(D)}Λέξη εισόδου: <span class="v">${w}</span></div>
+ <div class="qa" style="grid-template-columns:1fr"><label>Γράψε το μονοπάτι υπολογισμού (με την αρχική), π.χ. «${D.f[0]} ${D.f[1]} …»</label><input class="inl" data-k="p" autocomplete="off" style="text-align:left"></div>
+ <div class="wrow"><span>Η λέξη γίνεται δεκτή;</span>${yn('acc')}</div>
+ <div class="wrow"><span>Ποια γλώσσα αναγνωρίζει; (σκέψου και δες στη λύση)</span></div>${btns()}
+ <div class="steps"><p><b>Μονοπάτι:</b> ${path.map((q,i)=>i?`—${w[i-1]}→ ${q}`:q).join(' ')}</p><p>Τελευταία κατάσταση <b>${path[path.length-1]}</b> → ${acc?'τελική, άρα <b>δεκτή</b>':'μη τελική, άρα <b>απορρίπτεται</b>'}.</p><p><b>Γλώσσα:</b> ${D.n}.</p></div>`;
+ ynWire(box);
+ box.querySelector('[data-a=chk]').onclick=()=>{const inp=box.querySelector('[data-k=p]');const t=inp.value.toLowerCase().replace(/[,→\-–>]/g,' ').split(/\s+/).filter(Boolean).map(x=>x.replace(/^q_?/,'q'));const g=t.join(' ')===path.join(' ');mark(inp,g);const g2=ynCheck(box.querySelector('.yn'),acc?'1':'0');resMsg(box,(g?1:0)+(g2?1:0),2)};
+}
+
+/* 3. NFA → DFA */
+function clos(S,eps){const st=[...S],seen=new Set(S);while(st.length){const q=st.pop();(eps[q]||[]).forEach(r=>{if(!seen.has(r)){seen.add(r);st.push(r)}})}return [...seen].sort((a,b)=>a-b)}
+function subset(N){const start=clos([1],N.eps),states=[{S:start}],map={[skey(start)]:0};
+ for(let i=0;i<states.length;i++){const S=states[i].S;['a','b'].forEach(c=>{const U=new Set();S.forEach(p=>(N.d[p+c]||[]).forEach(r=>U.add(r)));const mv=[...U].sort((a,b)=>a-b),T=clos(mv,N.eps);states[i][c]=T;states[i]['m'+c]=mv;if(!(skey(T) in map)){map[skey(T)]=states.length;states.push({S:T})}})}
+ states.forEach(s=>s.fin=s.S.some(x=>N.F.includes(x)));return {start,states}}
+function genNFA(){for(let t=0;t<800;t++){const Q=[1,2,3],d={},eps={1:[],2:[],3:[]};
+ Q.forEach(q=>['a','b'].forEach(c=>{const r=Math.random();d[q+c]=r<.35?[]:r<.85?[pick(Q)]:shuf(Q).slice(0,2).sort()}));
+ const ne=rnd(0,2);for(let i=0;i<ne;i++){const a=pick(Q),b=pick(Q.filter(x=>x!==a));if(!eps[a].includes(b))eps[a].push(b)}
+ const F=[pick([2,3])];const res=subset({Q,d,eps,F});
+ if(res.states.length>=3&&res.states.length<=6&&res.states.some(s=>s.fin)&&res.states.some(s=>!s.fin))return{Q,d,eps,F,res}}}
+function exSub(box){
+ const N=genNFA(),R=N.res,m=R.states.length,e=[];
+ N.Q.forEach(q=>{['a','b'].forEach(c=>N.d[q+c].forEach(r=>e.push([q,r,c])));N.eps[q].forEach(r=>e.push([q,r,'ε']))});
+ const svg=FA({s:N.Q.map(q=>({id:q,s:q===1,f:N.F.includes(q)})),e});
+ const names='ABCDEF';
+ box.innerHTML=`<div class="stmt">NFA στο Σ = {a,b}, αρχική 1, τελική ${N.F[0]}:${svg}
+ <div class="scroll"><table class="t"><tr><th>δ</th><th>a</th><th>b</th><th>ε</th></tr>${N.Q.map(q=>`<tr><td>${q===1?'→':''}${N.F.includes(q)?'*':''}${q}</td><td>${sfmt(N.d[q+'a'])}</td><td>${sfmt(N.d[q+'b'])}</td><td>${sfmt(N.eps[q])}</td></tr>`).join('')}</table></div></div>
+ <p style="font-size:14.5px;margin:6px 0">Γράψε σύνολα όπως <b>{1,3}</b> ή <b>13</b>, και <b>∅</b> ή <b>-</b> για το κενό. Βάλε τις καταστάσεις με όποια σειρά θες.</p>
+ <div class="qa" style="grid-template-columns:1fr 130px"><label>Αρχική κατάσταση του DFA</label><input class="inl" data-k="st" autocomplete="off"></div>
+ <div class="scroll"><table class="t tin"><tr><th>Κατάσταση</th><th>a</th><th>b</th><th>Τελική</th></tr>${R.states.map((s,i)=>`<tr data-r="${i}"><td><input data-c="S"></td><td><input data-c="a"></td><td><input data-c="b"></td><td><input type="checkbox" data-c="f"></td></tr>`).join('')}</table></div>
+ <small style="color:var(--mu)">Το DFA έχει ${m} προσβάσιμες καταστάσεις (μαζί με το ∅ αν εμφανίζεται).</small>${btns()}
+ <div class="steps"><ol>
+ <li><b>Αρχική</b> = E({1}) = <code>${sfmt(R.start)}</code>${R.start.length>1?' (ό,τι φτάνω από το 1 με ε)':' (δεν υπάρχει ε από το 1)'}.</li>
+ ${R.states.map(s=>['a','b'].map(c=>`<li>${sfmt(s.S)} με ${c}: πάω στο ${sfmt(s['m'+c])}, E(${sfmt(s['m'+c])}) = <code>${sfmt(s[c])}</code></li>`).join('')).join('')}
+ <li><b>Τελικές</b>: όσα περιέχουν το ${N.F[0]} → ${R.states.filter(s=>s.fin).map(s=>sfmt(s.S)).join(', ')}.</li></ol>
+ <div class="scroll"><table class="t"><tr><th></th><th>Κατάσταση</th><th>a</th><th>b</th></tr>${R.states.map((s,i)=>`<tr><td>${names[i]}</td><td>${i===0?'→ ':''}${s.fin?'* ':''}${sfmt(s.S)}</td><td>${sfmt(s.a)}</td><td>${sfmt(s.b)}</td></tr>`).join('')}</table></div>
+ ${FA({gap:130,s:R.states.map((s,i)=>({id:names[i],s:i===0,f:s.fin,x:m>4?70+(i%3)*130:undefined,y:m>4?90+Math.floor(i/3)*190:undefined})),e:R.states.flatMap((s,i)=>['a','b'].map(c=>[names[i],names[R.states.findIndex(x=>skey(x.S)===skey(s[c]))],c]))})}
+ <small>${R.states.map((s,i)=>names[i]+' = '+sfmt(s.S)).join(' · ')}</small></div>`;
+ box.querySelector('[data-a=chk]').onclick=()=>{let ok=0,tot=1+m*3;const st=box.querySelector('[data-k=st]'),ps=pset(st.value);const g=ps&&skey(ps)===skey(R.start);mark(st,!!g);if(g)ok++;
+  const used=new Set();box.querySelectorAll('tr[data-r]').forEach(tr=>{const iS=tr.querySelector('[data-c=S]'),v=pset(iS.value);const isEmpty=/[∅\-]|^\s*\{\s*\}\s*$/.test(iS.value);const S=v&&v.length?v:(isEmpty?[]:null);const k=S?R.states.findIndex(x=>skey(x.S)===skey(S)):-1;const found=k>=0&&!used.has(k);if(found)used.add(k);mark(iS,found);
+   ['a','b'].forEach(c=>{const inp=tr.querySelector(`[data-c=${c}]`);const vv=pset(inp.value),em=/[∅\-]|^\s*\{\s*\}\s*$/.test(inp.value);const T=vv&&vv.length?vv:(em?[]:null);const g=found&&T&&skey(T)===skey(R.states[k][c]);mark(inp,!!g);if(g)ok++});
+   const cb=tr.querySelector('[data-c=f]');const gf=found&&cb.checked===R.states[k].fin;cb.parentElement.style.background=gf?'rgba(62,213,152,.12)':'rgba(255,107,122,.12)';if(gf)ok++});
+  resMsg(box,ok,tot)};
+}
+
+/* 4. Καρτεσιανό γινόμενο */
+const D2=[
+ {n:'άρτιο πλήθος a',d:[{a:1,b:0},{a:0,b:1}],f:[0]},{n:'περιττό πλήθος a',d:[{a:1,b:0},{a:0,b:1}],f:[1]},
+ {n:'άρτιο πλήθος b',d:[{a:0,b:1},{a:1,b:0}],f:[0]},{n:'περιττό πλήθος b',d:[{a:0,b:1},{a:1,b:0}],f:[1]},
+ {n:'τελειώνει σε a',d:[{a:1,b:0},{a:1,b:0}],f:[1]},{n:'τελειώνει σε b',d:[{a:0,b:1},{a:0,b:1}],f:[1]},
+ {n:'περιέχει τουλάχιστον ένα a',d:[{a:1,b:0},{a:1,b:1}],f:[1]},{n:'περιέχει τουλάχιστον ένα b',d:[{a:0,b:1},{a:1,b:1}],f:[1]}];
+function exProd(box){
+ const [A,B]=shuf(D2).slice(0,2),n1=['1','2'],n2=['x','y'];
+ const lab=(i,j)=>n1[i]+n2[j];const st=[[0,0]],seen={'00':1};
+ for(let k=0;k<st.length;k++){const [i,j]=st[k];['a','b'].forEach(c=>{const t=[A.d[i][c],B.d[j][c]];if(!seen[t.join('')]){seen[t.join('')]=1;st.push(t)}})}
+ const svgA=FA({s:[0,1].map(i=>({id:n1[i],s:i===0,f:A.f.includes(i)})),e:[0,1].flatMap(i=>['a','b'].map(c=>[n1[i],n1[A.d[i][c]],c]))});
+ const svgB=FA({s:[0,1].map(i=>({id:n2[i],s:i===0,f:B.f.includes(i)})),e:[0,1].flatMap(i=>['a','b'].map(c=>[n2[i],n2[B.d[i][c]],c]))});
+ const fU=([i,j])=>A.f.includes(i)||B.f.includes(j),fI=([i,j])=>A.f.includes(i)&&B.f.includes(j);
+ box.innerHTML=`<div class="stmt"><div class="two"><div><b>A<sub>1</sub></b>${svgA}</div><div><b>A<sub>2</sub></b>${svgB}</div></div>Φτιάξε με καρτεσιανό γινόμενο τα DFA για L<sub>1</sub>∪L<sub>2</sub> και L<sub>1</sub>∩L<sub>2</sub>. Γράψε κάθε ζευγάρι σαν <b>1x</b>, <b>2y</b> κ.λπ.</div>
+ <div class="scroll"><table class="t tin"><tr><th>Κατάσταση</th><th>a</th><th>b</th><th>τελ. ∪</th><th>τελ. ∩</th></tr>${st.map((p,k)=>`<tr data-r="${k}"><td>${k===0?'→ ':''}(${n1[p[0]]},${n2[p[1]]})</td><td><input data-c="a"></td><td><input data-c="b"></td><td><input type="checkbox" data-c="u"></td><td><input type="checkbox" data-c="i"></td></tr>`).join('')}</table></div>
+ <div class="wrow"><span>Τι γλώσσα αναγνωρίζει το A<sub>1</sub>; και το A<sub>2</sub>;</span></div>${btns()}
+ <div class="steps"><p>A<sub>1</sub>: <b>${A.n}</b> · A<sub>2</sub>: <b>${B.n}</b>.</p>
+ <div class="scroll"><table class="t"><tr><th>(p,q)</th><th>a</th><th>b</th><th>∪</th><th>∩</th></tr>${st.map(p=>`<tr><td>(${n1[p[0]]},${n2[p[1]]})</td><td>${lab(A.d[p[0]].a,B.d[p[1]].a)}</td><td>${lab(A.d[p[0]].b,B.d[p[1]].b)}</td><td>${fU(p)?'✔':''}</td><td>${fI(p)?'✔':''}</td></tr>`).join('')}</table></div>
+ <p>∪: τελική όταν <b>τουλάχιστον μία</b> συντεταγμένη είναι τελική · ∩: όταν <b>και οι δύο</b>.<br>L<sub>1</sub>∪L<sub>2</sub> = «${A.n} <b>ή</b> ${B.n}» · L<sub>1</sub>∩L<sub>2</sub> = «${A.n} <b>και</b> ${B.n}»${st.every(fU)?' → <b>όλες τελικές: Σ*</b>':''}${!st.some(fI)?' → <b>καμία τελική στην τομή: ∅</b>':''}.</p></div>`;
+ box.querySelector('[data-a=chk]').onclick=()=>{let ok=0,tot=st.length*4;box.querySelectorAll('tr[data-r]').forEach(tr=>{const p=st[+tr.dataset.r];['a','b'].forEach(c=>{const inp=tr.querySelector(`[data-c=${c}]`),v=inp.value.toLowerCase(),m1=v.match(/[12]/),m2=v.match(/[xy]/);const g=m1&&m2&&m1[0]===n1[A.d[p[0]][c]]&&m2[0]===n2[B.d[p[1]][c]];mark(inp,!!g);if(g)ok++});
+  [['u',fU],['i',fI]].forEach(([c,fn])=>{const cb=tr.querySelector(`[data-c=${c}]`),g=cb.checked===fn(p);cb.parentElement.style.background=g?'rgba(62,213,152,.12)':'rgba(255,107,122,.12)';if(g)ok++})});resMsg(box,ok,tot)};
+}
+
+/* 5. Λήμμα άντλησης */
+const PU=[
+ {L:'Λ = {w ∈ {a,b}* | ίσο πλήθος a και b}',w:'a<sup>p</sup>b<sup>p</sup>',a:0,e:'Αφού |xy| ≤ p, τα x, y είναι μέσα στα πρώτα p γράμματα, δηλαδή y = a<sup>k</sup>, k ≥ 1. Για i = 2: a<sup>p+k</sup>b<sup>p</sup> ∉ Λ. Ισχύει για ΚΑΘΕ χωρισμό ⇒ δεν αντλείται.'},
+ {L:'Λ = {w ∈ {a,b}* | ίσο πλήθος a και b}',w:'(ab)<sup>p</sup>',a:1,e:'Χωρισμός x = ε, y = ab, z = (ab)<sup>p−1</sup> (|xy| = 2 ≤ p): xy<sup>i</sup>z = (ab)<sup>p−1+i</sup> έχει πάντα ίσα a και b. Ένας χωρισμός αρκεί ⇒ αντλείται.'},
+ {L:'Λ<sub>1</sub> = {a<sup>m</sup>b<sup>m</sup>b<sup>3</sup> | m ≥ 0}',w:'a<sup>p</sup>b<sup>p</sup>b<sup>3</sup>',a:0,e:'y = a<sup>k</sup> (μέσα στα πρώτα p). Για i = 0: a<sup>p−k</sup>b<sup>p+3</sup> ∉ Λ<sub>1</sub>. Για κάθε χωρισμό ⇒ δεν αντλείται.'},
+ {L:'Λ<sub>2</sub> = {(ab)<sup>m</sup>b<sup>3</sup> | m ≥ 0}',w:'(ab)<sup>p</sup>b<sup>3</sup>',a:1,e:'y = ab (x = ε): (ab)<sup>p−1+i</sup>b<sup>3</sup> ∈ Λ<sub>2</sub> για κάθε i. Αντλείται (η Λ<sub>2</sub> είναι κανονική: (ab)*bbb).'},
+ {L:'Γ = {w ∈ {0,1}* | άρτιο πλήθος 0}',w:'(1010)<sup>p</sup>',a:1,e:'x = ε, y = 1 (το πρώτο σύμβολο): η άντληση αλλάζει μόνο το πλήθος των 1, τα 0 μένουν 2p (άρτιο). Αντλείται (η Γ είναι κανονική).'},
+ {L:'{0<sup>n</sup>1<sup>n</sup> | n ≥ 0}',w:'0<sup>p</sup>1<sup>p</sup>',a:0,e:'y = 0<sup>k</sup>, k ≥ 1. i = 2 δίνει περισσότερα 0 από 1. Για κάθε χωρισμό ⇒ δεν αντλείται.'},
+ {L:'REVERSE = {ww<sup>R</sup> | w ∈ {0,1}*}',w:'0<sup>p</sup>110<sup>p</sup>',a:0,e:'y = 0<sup>k</sup> στο πρώτο μπλοκ. i = 2: 0<sup>p+k</sup>110<sup>p</sup> δεν είναι παλίνδρομο. Δεν αντλείται.'},
+ {L:'a*b*',w:'a<sup>p</sup>b<sup>p</sup>',a:1,e:'x = ε, y = a: a<sup>p−1+i</sup>b<sup>p</sup> ∈ a*b* για κάθε i. Αντλείται (η a*b* είναι κανονική, άρα ΚΑΘΕ λέξη της με μήκος ≥ p αντλείται).'},
+ {L:'{a<sup>n</sup>b<sup>m</sup> | n ≥ m}',w:'a<sup>p</sup>b<sup>p</sup>',a:0,e:'y = a<sup>k</sup>. Με i = 2 μένει μέσα (περισσότερα a)! Αλλά με <b>i = 0</b>: a<sup>p−k</sup>b<sup>p</sup>, n < m ∉ L. Δεν αντλείται. (Θυμήσου ότι μπορείς να «αντλήσεις προς τα κάτω».)'},
+ {L:'{w | |w| άρτιο}',w:'a<sup>2p</sup>',a:1,e:'y = aa (για p ≥ 2): το μήκος αλλάζει κατά 2i, μένει άρτιο. Αντλείται.'}
+];
+function exPump(box){
+ const T=shuf(PU).slice(0,3);
+ box.innerHTML=`<p style="margin:0 0 8px;font-size:14.5px">p = αριθμός άντλησης (p ≥ 2). Για κάθε ζευγάρι: <b>αντλείται</b> η λέξη στη γλώσσα;</p>${T.map((t,i)=>`<div class="stmt">${t.L}<br>Λέξη: <span class="v">${t.w}</span><div class="row" style="margin-top:8px">${yn(i,'Αντλείται','Δεν αντλείται')}</div></div>`).join('')}${btns()}
+ <div class="steps"><ol>${T.map(t=>`<li><b>${t.a?'Αντλείται':'Δεν αντλείται'}.</b> ${t.e}</li>`).join('')}</ol></div>`;
+ ynWire(box);box.querySelector('[data-a=chk]').onclick=()=>{let ok=0;box.querySelectorAll('.yn').forEach((g,i)=>{if(ynCheck(g,String(T[i].a)))ok++});resMsg(box,ok,T.length)};
+}
+
+/* 6. Μηχανή Turing */
+const TMS=[
+ {n:'Σεπτ. 2025, Θ.ΙΙΙ.Β',st:'q0',r:[['q0','σ','q0','σ','R'],['q0','⊔','q1','⊔','L'],['q1','σ','q1','⊔','L'],['q1','⊔','q2','⊔','R'],['q2','⊔','q3','a','R'],['q3','⊔','q4','a','R'],['q4','⊔','q_acc','a','R']],what:'Πηγαίνει στο τέλος, σβήνει την είσοδο από δεξιά προς τα αριστερά και γράφει aaa. Υπολογίζει f(w) = aaa.'},
+ {n:'Εναλλαγή a ↔ b',st:'q0',r:[['q0','a','q0','b','R'],['q0','b','q0','a','R'],['q0','⊔','q1','⊔','L'],['q1','σ','q1','σ','L'],['q1','⊔','q_acc','⊔','R']],what:'Αλλάζει κάθε a σε b και κάθε b σε a, μετά γυρίζει την κεφαλή στην αρχή της λέξης.'},
+ {n:'Τελειώνει σε b;',st:'q0',r:[['q0','σ','q0','σ','R'],['q0','⊔','q1','⊔','L'],['q1','b','q_acc','b','R'],['q1','a','q_rej','a','R'],['q1','⊔','q_rej','⊔','R']],what:'Αποφασίζει τη γλώσσα των λέξεων που τελειώνουν σε b.'},
+ {n:'Άρτιο πλήθος a;',st:'qe',r:[['qe','a','qo','a','R'],['qe','b','qe','b','R'],['qo','a','qe','a','R'],['qo','b','qo','b','R'],['qe','⊔','q_acc','⊔','R'],['qo','⊔','q_rej','⊔','R']],what:'Αποφασίζει τη γλώσσα με άρτιο πλήθος a (qe = άρτια μέχρι τώρα, qo = περιττά).'},
+ {n:'Σβήνει τα a',st:'q0',r:[['q0','a','q0','⊔','R'],['q0','b','q0','b','R'],['q0','⊔','q_acc','⊔','L']],what:'Αντικαθιστά κάθε a με κενό, αφήνει τα b. Δέχεται πάντα.'}
+];
+function runTM(M,w){let t=['⊔',...w,'⊔'],h=1,q=M.st;const cf=[];const snap=()=>{let last=t.length-1;while(last>h+1&&t[last]==='⊔'&&t[last-1]==='⊔')last--;cf.push(`(${q}, ${t.slice(0,last+1).map((c,i)=>i===h?`<u>${c}</u>`:c).join('')})`)};snap();
+ for(let s=0;s<60;s++){if(q==='q_acc'||q==='q_rej')break;const c=t[h];const r=M.r.find(x=>x[0]===q&&(x[1]===c||(x[1]==='σ'&&c!=='⊔')));if(!r){q='q_rej';cf.push('(καμία μετάβαση → απόρριψη)');break}t[h]=r[3]==='σ'?c:r[3];q=r[2];h+=r[4]==='R'?1:r[4]==='L'?-1:0;if(h<0){t.unshift('⊔');h=0}if(h>=t.length)t.push('⊔');snap()}
+ return{cf,q,tape:t.join('').replace(/⊔/g,' ').trim().replace(/ /g,'⊔'),steps:cf.length-1}}
+function exTM(box){
+ const M=pick(TMS),len=rnd(2,4);let w='';for(let i=0;i<len;i++)w+=pick(['a','b']);const R=runTM(M,w);
+ box.innerHTML=`<div class="stmt"><b>${M.n}</b> · αρχική ${M.st}, Σ = {a,b}, σ = οποιοδήποτε μη κενό σύμβολο<div class="f" style="margin:8px 0">${M.r.map(r=>`(${r[0]}, ${r[1]}) → (${r[2]}, ${r[3]}, ${r[4]})`).join('\n')}</div>
+ Είσοδος <span class="v">${w}</span> γραμμένη μετά από ένα κενό, κεφαλή στο πρώτο γράμμα: <span class="cfg">(${M.st}, ⊔<u>${w[0]}</u>${w.slice(1)}⊔)</span></div>
+ <div class="qa"><label>Πόσα βήματα (⊢) μέχρι να σταματήσει;</label><input data-k="n" inputmode="numeric" autocomplete="off"><span></span></div>
+ <div class="qa"><label>Περιεχόμενο ταινίας στο τέλος (χωρίς τα κενά στις άκρες, ⊔ ή _ για ενδιάμεσα κενά)</label><input data-k="t" autocomplete="off" style="text-align:left"><span></span></div>
+ <div class="wrow"><span>Αποδέχεται;</span>${yn('a')}</div>${btns()}
+ <div class="steps"><div class="cfg">${R.cf.join(' ⊢<br>')}</div><p><b>${R.steps} βήματα</b>, τελική κατάσταση <b>${R.q}</b>, ταινία «${R.tape||'κενή'}».</p><p><b>Τι κάνει:</b> ${M.what}</p></div>`;
+ ynWire(box);box.querySelector('[data-a=chk]').onclick=()=>{let ok=0;const n=box.querySelector('[data-k=n]'),t=box.querySelector('[data-k=t]');const g1=parseInt(n.value)===R.steps;mark(n,g1);const tv=t.value.trim().replace(/_/g,'⊔');const g2=tv===R.tape||(R.tape===''&&/^(κενή|⊔*|)$/.test(tv));mark(t,g2);const g3=ynCheck(box.querySelector('.yn'),R.q==='q_acc'?'1':'0');resMsg(box,g1+g2+g3,3)};
+}
+
+/* 7. Αναγωγές */
+const SL=[{n:'{01}',fin:1,reg:1},{n:'REVERSE = {ww<sup>R</sup>}',fin:0,reg:0},{n:'{0<sup>n</sup>1<sup>n</sup> | n ≥ 0}',fin:0,reg:0},{n:'{ε}',fin:1,reg:1},{n:'{w | τελειώνει σε 1}',fin:0,reg:1},{n:'{w | ίσο πλήθος 0 και 1}',fin:0,reg:0}];
+const TG=[{n:'ALL<sub>TM</sub> = {⟨T⟩ | L(T) = Σ*}',p:L=>L.all},{n:'E<sub>TM</sub> = {⟨T⟩ | L(T) = ∅}',p:L=>L.emp},{n:'NE<sub>TM</sub> = {⟨T⟩ | L(T) ≠ ∅}',p:L=>!L.emp},{n:'REGULAR<sub>TM</sub> = {⟨T⟩ | L(T) κανονική}',p:L=>L.reg},{n:'{⟨T⟩ | L(T) μη κανονική}',p:L=>!L.reg},{n:'FINITE<sub>TM</sub> = {⟨T⟩ | L(T) πεπερασμένη}',p:L=>L.fin}];
+function exRed(box){
+ const S=pick(SL),k=rnd(0,2);const SIG={n:'Σ*',all:1,emp:0,fin:0,reg:1},EMP={n:'∅',all:0,emp:1,fin:1,reg:1},SS={n:S.n,all:0,emp:0,fin:S.fin,reg:S.reg};
+ const tpl=[[`Αν x ∈ S → <b>accept</b>. Αλλιώς τρέχει την M με είσοδο w και δέχεται την x αν και μόνο αν η M δέχεται τη w.`,SIG,SS],[`Αν x ∉ S → <b>reject</b>. Αλλιώς τρέχει την M με είσοδο w και δέχεται την x αν και μόνο αν η M δέχεται τη w.`,SS,EMP],[`Αγνοεί την x, τρέχει την M με είσοδο w και δέχεται αν και μόνο αν η M δέχεται τη w.`,SIG,EMP]][k];
+ const La=tpl[1],Lr=tpl[2],opts=['Σ*','∅','S','Σ* − S'],val=L=>L===SIG?'Σ*':L===EMP?'∅':'S';
+ const T=shuf(TG).slice(0,4);
+ box.innerHTML=`<div class="stmt">S = <span class="v">${S.n}</span> στο {0,1}. Από (M, w) φτιάχνουμε την M<sub>w</sub> που με είσοδο x:<br>${tpl[0]}</div>
+ <div class="qa"><label>L(M<sub>w</sub>) όταν η M <b>δέχεται</b> τη w</label><select class="inl" data-k="a"><option></option>${opts.map(o=>`<option>${o}</option>`).join('')}</select><span></span></div>
+ <div class="qa"><label>L(M<sub>w</sub>) όταν η M <b>δεν</b> δέχεται τη w</label><select class="inl" data-k="r"><option></option>${opts.map(o=>`<option>${o}</option>`).join('')}</select><span></span></div>
+ <p style="margin:12px 0 4px;font-weight:700">Η f(⟨M,w⟩) = ⟨M<sub>w</sub>⟩ είναι αναγωγή A<sub>TM</sub> ≤ B για:</p>
+ ${T.map((t,i)=>`<div class="wrow"><span>B = ${t.n}</span>${yn('t'+i)}</div>`).join('')}${btns()}
+ <div class="steps"><ol><li>M δέχεται w ⇒ για κάθε x η M<sub>w</sub> καταλήγει σε accept${k===1?' όταν x ∈ S':''} ⇒ L = <b>${La.n}</b>.</li><li>M δεν δέχεται w ⇒ ${k===0?'δέχεται μόνο όσες x ∈ S':'δεν δέχεται καμία x'} ⇒ L = <b>${Lr.n}</b>.</li>
+ ${T.map(t=>{const pa=t.p(La),pr=t.p(Lr);return `<li>${t.n}: ${La.n} ${pa?'∈':'∉'} ιδιότητα, ${Lr.n} ${pr?'∈':'∉'} ιδιότητα → ${pa&&!pr?'<b>ναι</b>, ⟨M,w⟩ ∈ A<sub>TM</sub> ⇔ ⟨M<sub>w</sub>⟩ ∈ B':!pa&&pr?'<b>όχι</b> (ανάποδα: είναι αναγωγή του A̅<sub>TM</sub> στη B, που δείχνει ότι η B δεν είναι καν αναγνωρίσιμη)':'<b>όχι</b>, οι δύο περιπτώσεις δεν ξεχωρίζουν'}</li>`}).join('')}
+ <li>Συμπέρασμα για κάθε «ναι»: A<sub>TM</sub> ≤ B και το A<sub>TM</sub> είναι μη αποφασίσιμο ⇒ η B είναι <b>μη αποφασίσιμη</b>.</li></ol></div>`;
+ ynWire(box);box.querySelector('[data-a=chk]').onclick=()=>{let ok=0;const a=box.querySelector('[data-k=a]'),r=box.querySelector('[data-k=r]');const g1=a.value===val(La),g2=r.value===val(Lr);mark(a,g1);mark(r,g2);ok+=g1+g2;box.querySelectorAll('.yn').forEach((g,i)=>{const t=T[i];if(ynCheck(g,t.p(La)&&!t.p(Lr)?'1':'0'))ok++});resMsg(box,ok,2+T.length)};
+}
+
+const EX=[
+ {id:'x-mem',t:'Ανήκει η λέξη στην κ.ε.;',f:exMem},
+ {id:'x-dfa',t:'Τρέξε το DFA',f:exDfa},
+ {id:'x-sub',t:'NFA → DFA (ντετερμινιστικοποίηση)',f:exSub},
+ {id:'x-prod',t:'Καρτεσιανό γινόμενο (∪ και ∩)',f:exProd},
+ {id:'x-pump',t:'Αντλείται ή όχι;',f:exPump},
+ {id:'x-tm',t:'Μηχανή Turing: βήματα',f:exTM},
+ {id:'x-red',t:'Αναγωγές με M_w',f:exRed}
+];
+function renderEx(){
+ $('#exjump').innerHTML=EX.map(e=>`<button data-j="${e.id}">${e.t.split(' (')[0]}</button>`).join('');
+ document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.j).scrollIntoView({behavior:'smooth',block:'start'}));
+ $('#exlist').innerHTML=EX.map(e=>`<div class="card ex" id="${e.id}" style="scroll-margin-top:72px"><h3>${e.t}</h3><div class="ex-body"></div></div>`).join('');
+ EX.forEach(newEx);
+}
+function newEx(e){const box=document.querySelector('#'+e.id+' .ex-body');e.f(box);
+ box.querySelector('[data-a=sol]').onclick=()=>box.querySelector('.steps').classList.toggle('on');
+ box.querySelector('[data-a=new]').onclick=()=>newEx(e)}
+/* ---------- ΤΕΣΤ ---------- */
+const SW=['Σωστό'],LW=['Λάθος'];
+const Q=[
+// Κανονικές εκφράσεις
+{c:'re',q:'Ποια λέξη ΔΕΝ ανήκει στη γλώσσα της a*b*;',a:'ba',w:['aab','ε','bbb'],e:'Στην a*b* πρώτα έρχονται όλα τα a και μετά όλα τα b. Το «ba» δεν εμφανίζεται ποτέ.'},
+{c:'re',q:'Με τι ισούται η (a*b*)*;',a:'(a∪b)* = Σ*',w:['a*b*','(ab)*','a*∪b*'],e:'Κάθε γράμμα μόνο του είναι κομμάτι a¹b⁰ ή a⁰b¹, άρα παράγεται κάθε λέξη.'},
+{c:'re',q:'Ποια σχέση έχουν οι a*∪b* και (a∪b)*;',a:'Η πρώτη είναι γνήσιο υποσύνολο της δεύτερης',w:['Είναι ίσες','Η δεύτερη είναι υποσύνολο της πρώτης','Δεν έχουν κοινή λέξη'],e:'Η ab ανήκει στην (a∪b)* αλλά όχι στην a*∪b*. Αντίθετα κάθε λέξη της a*∪b* ανήκει στην (a∪b)*.'},
+{c:'re',q:'Τι περιγράφει η (a ∪ ba*ba*b)*;',a:'Λέξεις με πλήθος b πολλαπλάσιο του 3',w:['Λέξεις με ακριβώς 3 b','Λέξεις με άρτιο πλήθος a','Λέξεις που τελειώνουν σε b'],e:'Κάθε κομμάτι έχει 0 ή ακριβώς 3 b, τα a είναι ελεύθερα. (Ιούνιος 2026)'},
+{c:'re',q:'Με τι ισούται το ∅*;',a:'{ε}',w:['∅','Σ*','Δεν ορίζεται'],e:'Το αστέρι περιέχει πάντα την παράθεση 0 κομματιών, δηλαδή το ε.'},
+{c:'re',q:'Τι περιγράφει η (0∪1)*1(0∪ε)1(0∪1)*;',a:'Λέξεις που περιέχουν 11 ή 101',w:['Λέξεις που τελειώνουν σε 11','Λέξεις με άρτιο πλήθος 1','Λέξεις που περιέχουν 101 μόνο'],e:'Το (0∪ε) επιτρέπει να υπάρχει ή να μην υπάρχει 0 ανάμεσα στα δύο 1. (Σεπτ. 2025)'},
+{c:'re',q:'Ανήκει η abcd στην (a(cd)*b)*;',a:'Όχι',w:['Ναι, ως a·cd·b','Ναι, ως ab·cd','Μόνο αν το Σ περιέχει c,d'],e:'Μετά το a πρέπει να έρθουν cd…cd και μετά b. Εδώ μετά το a έρχεται b, άρα κομμάτι «ab», και το «cd» που μένει δεν αρχίζει με a. (Πρόοδος 2026)'},
+{c:'re',q:'Ανήκει η abab στην (a(cd)*b)*;',a:'Ναι, ως ab·ab',w:['Όχι, λείπει το cd','Όχι, γιατί έχει δύο a','Μόνο το ab ανήκει'],e:'Με (cd)⁰ το κομμάτι είναι ab. Δύο τέτοια κομμάτια: ab·ab.'},
+{c:'re',q:'Τι παράγει η (ab*∪b)*;',a:'Όλες τις λέξεις του {a,b}*',w:['Λέξεις που ξεκινούν με a','Λέξεις χωρίς aa','Λέξεις με περισσότερα b από a'],e:'Το a = ab⁰ και το b είναι κομμάτια, οπότε κάθε λέξη κόβεται γράμμα-γράμμα.'},
+{c:'re',q:'Η κ.ε. a*b*bbb περιγράφει τη Λ₁ = {aᵐbᵐb³ | m ≥ 0};',a:'Όχι, γιατί δεν επιβάλλει ίσο πλήθος a και b',w:['Ναι','Ναι, αν m ≥ 1','Όχι, γιατί η Λ₁ είναι πεπερασμένη'],e:'Η a*b*bbb παράγει π.χ. a²b⁸. Η Λ₁ θέλει μέτρημα, άρα δεν είναι κανονική. (Ιούνιος 2026)'},
+// Αυτόματα
+{c:'fa',q:'Σε ένα DFA, από κάθε κατάσταση και για κάθε σύμβολο υπάρχει:',a:'Ακριβώς μία μετάβαση',w:['Τουλάχιστον μία μετάβαση','Το πολύ μία μετάβαση','Οσεσδήποτε μεταβάσεις'],e:'Αυτός είναι ο ορισμός της δ : Q × Σ → Q. Γι’ αυτό χρειάζεται καταβόθρα.'},
+{c:'fa',q:'Πόσες καταστάσεις μπορεί να έχει (το πολύ) το DFA που βγαίνει από NFA με n καταστάσεις;',a:'2ⁿ',w:['n','2n','n²'],e:'Κάθε κατάσταση του DFA είναι ένα υποσύνολο του Q.'},
+{c:'fa',q:'Στη ντετερμινιστικοποίηση, η αρχική κατάσταση του DFA είναι:',a:'E({q₀}), η ε-κλειστότητα της αρχικής',w:['{q₀}','Όλο το Q','Το σύνολο των τελικών'],e:'Μπορώ να βρίσκομαι σε όποια κατάσταση φτάνω από την q₀ με ε, χωρίς να διαβάσω τίποτα.'},
+{c:'fa',q:'Ποιες είναι οι τελικές καταστάσεις του DFA της ντετερμινιστικοποίησης;',a:'Όσα σύνολα περιέχουν τουλάχιστον μία τελική του NFA',w:['Όσα σύνολα περιέχουν μόνο τελικές','Μόνο το σύνολο όλων των τελικών','Όσα δεν είναι κενά'],e:'Το NFA δέχεται αν έστω ένα μονοπάτι καταλήγει σε τελική.'},
+{c:'fa',q:'Πώς φτιάχνεις αυτόματο για το συμπλήρωμα μιας γλώσσας που δίνεται με NFA;',a:'Ντετερμινιστικοποίηση και μετά αντιστροφή τελικών',w:['Αντιστρέφεις απευθείας τις τελικές του NFA','Αντιστρέφεις τις ακμές','Δεν γίνεται'],e:'Στο NFA μια λέξη μπορεί να έχει και επιτυχημένο και αποτυχημένο μονοπάτι, οπότε η απλή αντιστροφή δεν δίνει το συμπλήρωμα.'},
+{c:'fa',q:'Στο γινόμενο για την τομή L₁ ∩ L₂, ποιες καταστάσεις (p,q) είναι τελικές;',a:'p τελική ΚΑΙ q τελική',w:['p τελική Ή q τελική','Μόνο η (αρχική, αρχική)','p τελική και q μη τελική'],e:'Για ένωση θα ήταν «Ή».'},
+{c:'fa',q:'Γινόμενο DFA με 2 και 3 καταστάσεις έχει (το πολύ):',a:'6 καταστάσεις',w:['5 καταστάσεις','8 καταστάσεις','3 καταστάσεις'],e:'Q₁ × Q₂ = 2 · 3 ζευγάρια.'},
+{c:'fa',q:'Η κατάσταση ∅ που εμφανίζεται στη ντετερμινιστικοποίηση είναι:',a:'Καταβόθρα (μη τελική, μένεις εκεί)',w:['Τελική κατάσταση','Λάθος, πρέπει να αφαιρεθεί','Η αρχική'],e:'Από το ∅ με κάθε σύμβολο πας πάλι στο ∅.'},
+{c:'fa',q:'Στην αφαίρεση καταστάσεων (DFA → κ.ε.), η νέα ετικέτα p → q όταν αφαιρείται η q_rip είναι:',a:'R₁(R₂)*R₃ ∪ R₄',w:['R₁R₂R₃','R₁ ∪ R₂ ∪ R₃ ∪ R₄','(R₁R₃)* ∪ R₂'],e:'R₁ = p→q_rip, R₂ = βρόχος της q_rip, R₃ = q_rip→q, R₄ = η παλιά ετικέτα p→q.'},
+{c:'fa',q:'Ποιο είναι το πρώτο βήμα του αλγορίθμου DFA → κ.ε.;',a:'Νέα αρχική και νέα μοναδική τελική με ε-μεταβάσεις',w:['Ντετερμινιστικοποίηση','Αφαίρεση της αρχικής','Ελαχιστοποίηση'],e:'Έτσι η αρχική δεν έχει εισερχόμενες και η τελική δεν έχει εξερχόμενες ακμές.'},
+{c:'fa',q:'Ποιο είναι το ελάχιστο πλήθος καταστάσεων DFA για «πλήθος b πολλαπλάσιο του 3»;',a:'3',w:['2','4','1'],e:'Οι ε, b, bb διακρίνονται ανά δύο (Myhill–Nerode). (Ιούνιος 2026)'},
+{c:'fa',q:'Ένα πεπερασμένο αυτόματο δέχεται το ε όταν:',a:'Η αρχική είναι τελική ή φτάνει με ε-μεταβάσεις σε τελική',w:['Έχει ε-μετάβαση οπουδήποτε','Ποτέ','Έχει καταβόθρα'],e:'Χωρίς να διαβάσει τίποτα πρέπει να βρεθεί σε τελική.'},
+{c:'fa',q:'Στη γνωστή κατασκευή κ.ε. → NFA, το R* προσθέτει:',a:'Μία νέα αρχική (και τελική) κατάσταση',w:['Δύο νέες καταστάσεις','Καμία κατάσταση','Μία νέα τελική μόνο'],e:'Η νέα αρχική είναι τελική (για το ε), με ε προς την παλιά αρχική. Από τις τελικές ε πίσω στην παλιά αρχική.'},
+{c:'fa',q:'Κάθε μονοπάτι του δένδρου υπολογισμού ενός NFA για τη w είναι:',a:'Επιτυχημένο, αποτυχημένο ή σταματά πριν διαβαστεί όλη η w',w:['Πάντα επιτυχημένο','Επιτυχημένο ή ατέρμονο','Πάντα μήκους |w|'],e:'Αν δεν υπάρχει μετάβαση για το επόμενο σύμβολο, ο κλάδος «κόβεται».'},
+// Άντληση
+{c:'pump',q:'Το λήμμα άντλησης για κανονικές γλώσσες δίνει:',a:'Αναγκαία συνθήκη, όχι ικανή',w:['Ικανή και αναγκαία συνθήκη','Ικανή συνθήκη','Τρόπο να φτιάξεις DFA'],e:'Υπάρχουν μη κανονικές γλώσσες που ικανοποιούν το λήμμα.'},
+{c:'pump',q:'Για να δείξεις ότι η w ΔΕΝ αντλείται, πρέπει:',a:'Για ΚΑΘΕ χωρισμό xyz (|xy| ≤ p, y ≠ ε) να βρεις i με xyⁱz ∉ L',w:['Να βρεις ΕΝΑΝ χωρισμό που αποτυγχάνει','Να δείξεις ότι xy²z ∉ L για y = w','Να βρεις DFA'],e:'Αυτό είναι το λάθος που πέφτει για διόρθωση στο Θέμα ΙΙ.'},
+{c:'pump',q:'Στη w = aᵖbᵖ με |xy| ≤ p, το y αποτελείται από:',a:'Μόνο a',w:['Μόνο b','a και b','Μπορεί να είναι κενό'],e:'Τα πρώτα p γράμματα είναι όλα a.'},
+{c:'pump',q:'Η (ab)ᵖ στη Λ = {ίσο πλήθος a και b}:',a:'Αντλείται (με y = ab)',w:['Δεν αντλείται','Δεν ανήκει στη Λ','Αντλείται μόνο για i = 1'],e:'(ab)^(p−1+i) έχει πάντα ίσα a, b. Γι’ αυτό για την απόδειξη διαλέγουμε την aᵖbᵖ. (Σεπτ. 2025)'},
+{c:'pump',q:'Αν η L δεν είναι κανονική, τότε η L̄ (συμπλήρωμα):',a:'Δεν είναι κανονική',w:['Είναι κανονική','Μπορεί να είναι οτιδήποτε','Είναι πεπερασμένη'],e:'Αν η L̄ ήταν κανονική, θα ήταν και το συμπλήρωμά της L.'},
+{c:'pump',q:'Πώς δείχνεις γρήγορα ότι η Λ = {ίσο πλήθος a, b} δεν είναι κανονική χωρίς άντληση;',a:'Λ ∩ a*b* = {aⁿbⁿ}, που δεν είναι κανονική',w:['Λ ∪ Λ̄ = Σ*','Η Λ είναι άπειρη','Η Λ περιέχει το ε'],e:'Οι κανονικές είναι κλειστές ως προς ∩. Αν η Λ ήταν κανονική, θα ήταν και η τομή.'},
+{c:'pump',q:'Η ένωση δύο μη κανονικών γλωσσών:',a:'Μπορεί να είναι κανονική',w:['Δεν είναι ποτέ κανονική','Είναι πάντα κανονική','Είναι πάντα CFL'],e:'L ∪ L̄ = Σ*. (Ιούνιος 2026)'},
+{c:'pump',q:'Ένα υποσύνολο κανονικής γλώσσας είναι:',a:'Όχι απαραίτητα κανονικό',w:['Πάντα κανονικό','Πάντα πεπερασμένο','Ποτέ κανονικό'],e:'{aⁿbⁿ} ⊂ Σ*, και το Σ* είναι κανονικό. (Σεπτ. 2025)'},
+{c:'pump',q:'Για να δείξεις ότι μια γλώσσα ΕΙΝΑΙ κανονική:',a:'Δίνεις DFA, NFA ή κανονική έκφραση',w:['Δείχνεις ότι κάθε λέξη αντλείται','Χρησιμοποιείς το λήμμα άντλησης','Δείχνεις ότι είναι άπειρη'],e:'Το λήμμα δεν μπορεί να αποδείξει κανονικότητα.'},
+// CFG
+{c:'tm',q:'Η {aⁿbⁿ | n ≥ 0} είναι:',a:'Χωρίς συμφραζόμενα, όχι κανονική',w:['Κανονική','Μη αποφασίσιμη','Ούτε CFL ούτε κανονική'],e:'S → aSb | ε. Το αυτόματο στοίβας μετράει τα a.'},
+{c:'tm',q:'Η REVERSE = {wwᴿ} αναγνωρίζεται από:',a:'Αυτόματο στοίβας, όχι από πεπερασμένο αυτόματο',w:['DFA','Κανένα αυτόματο','Μόνο από μηχανή Turing'],e:'Γραμματική S → aSa | bSb | ε.'},
+{c:'tm',q:'Οι γλώσσες χωρίς συμφραζόμενα ΔΕΝ είναι κλειστές ως προς:',a:'Τομή και συμπλήρωμα',w:['Ένωση','Παράθεση','Αστέρι'],e:'Π.χ. {aⁿbⁿcᵐ} ∩ {aᵐbⁿcⁿ} = {aⁿbⁿcⁿ}, που δεν είναι CFL.'},
+// Turing
+{c:'tm',q:'Τι σημαίνει το configuration (q, ⊔a a̲ b⊔);',a:'Κατάσταση q, η κεφαλή διαβάζει το 2ο a',w:['Κατάσταση q, η κεφαλή στο b','Η μηχανή έχει τερματίσει','Η ταινία περιέχει q'],e:'Το υπογραμμισμένο σύμβολο είναι αυτό κάτω από την κεφαλή.'},
+{c:'tm',q:'Ποια η διαφορά αποφασιστή και αναγνωριστή;',a:'Ο αποφασιστής σταματά σε κάθε είσοδο',w:['Ο αναγνωριστής σταματά πάντα','Ο αποφασιστής είναι μη ντετερμινιστικός','Καμία'],e:'Ο αναγνωριστής μπορεί να τρέχει για πάντα στις λέξεις που δεν ανήκουν.'},
+{c:'tm',q:'Οι πολυταινιακές μηχανές Turing σε σχέση με τις μονοταινιακές:',a:'Αναγνωρίζουν ακριβώς τις ίδιες γλώσσες',w:['Αναγνωρίζουν περισσότερες γλώσσες','Αναγνωρίζουν λιγότερες','Αποφασίζουν και το A_TM'],e:'Η μονοταινιακή προσομοιώνει την πολυταινιακή (με τετραγωνική επιβάρυνση στον χρόνο).'},
+{c:'tm',q:'Κάθε μη ντετερμινιστική TM έχει ισοδύναμη ντετερμινιστική;',a:'Ναι',w:['Όχι','Μόνο αν είναι πολυωνυμικού χρόνου','Μόνο αν είναι αποφασιστής'],e:'Η DTM εξερευνά το δένδρο κατά πλάτος. Αν η NTM είναι αποφασιστής, και η DTM είναι αποφασιστής.'},
+{c:'tm',q:'Τι είναι απαριθμητής (enumerator);',a:'TM χωρίς είσοδο που τυπώνει λέξεις',w:['TM που μετράει γράμματα','DFA με έξοδο','TM που αποφασίζει πεπερασμένες γλώσσες'],e:'Μια γλώσσα είναι αναγνωρίσιμη ⇔ κάποιος απαριθμητής την τυπώνει.'},
+{c:'tm',q:'Η θέση Church–Turing λέει ότι:',a:'Η έννοια του αλγορίθμου ταυτίζεται με τη μηχανή Turing',w:['P = NP','Κάθε γλώσσα είναι αποφασίσιμη','Οι TM είναι ταχύτερες από τα DFA'],e:'Δεν είναι θεώρημα, είναι η σύνδεση της διαισθητικής έννοιας με τον τυπικό ορισμό.'},
+{c:'tm',q:'Μπορεί η κεφαλή μιας TM να μείνει στο ίδιο κελί σε δύο διαδοχικά βήματα (μοντέλο Sipser, κινήσεις L/R);',a:'Ναι, αν είναι στο αριστερό άκρο και κινηθεί L',w:['Όχι ποτέ','Ναι, πάντα','Μόνο στο q_accept'],e:'Κίνηση L στο πρώτο κελί αφήνει την κεφαλή στη θέση της. (8ο φροντιστήριο)'},
+{c:'tm',q:'Μπορεί το αλφάβητο ταινίας Γ να είναι ίσο με το αλφάβητο εισόδου Σ;',a:'Όχι, το Γ περιέχει το κενό ⊔ που δεν ανήκει στο Σ',w:['Ναι, πάντα','Ναι, σε αποφασιστές','Όχι, το Γ είναι πάντα μικρότερο'],e:'Σ ⊆ Γ και ⊔ ∈ Γ − Σ.'},
+{c:'tm',q:'Πόσο χρόνο θέλει μονοταινιακή TM που αποφασίζει τη {0ⁿ1ⁿ} με τη μέθοδο «σβήσε ένα 0, σβήσε ένα 1»;',a:'O(n²)',w:['O(n)','O(log n)','O(2ⁿ)'],e:'Περίπου n/2 διαδρομές, η καθεμία O(n).'},
+// Αποφασισιμότητα
+{c:'dec',q:'Το A_TM = {⟨M,w⟩ | η M δέχεται τη w} είναι:',a:'Αναγνωρίσιμο αλλά όχι αποφασίσιμο',w:['Αποφασίσιμο','Ούτε αναγνωρίσιμο','Κανονικό'],e:'Ο καθολικός αναγνωριστής απλώς τρέχει την M.'},
+{c:'dec',q:'Το συμπλήρωμα A̅_TM είναι:',a:'Μη αναγνωρίσιμο',w:['Αναγνωρίσιμο','Αποφασίσιμο','Στο NP'],e:'Αν ήταν αναγνωρίσιμο, τότε A_TM και A̅_TM αναγνωρίσιμα ⇒ A_TM αποφασίσιμο. Άτοπο.'},
+{c:'dec',q:'Μια γλώσσα L είναι αποφασίσιμη αν και μόνο αν:',a:'Η L και η L̄ είναι αναγνωρίσιμες',w:['Η L είναι αναγνωρίσιμη','Η L̄ είναι αναγνωρίσιμη','Η L είναι άπειρη'],e:'Τρέχεις τους δύο αναγνωριστές παράλληλα. Ένας από τους δύο σίγουρα σταματά.'},
+{c:'dec',q:'Αν A ≤ B και η A είναι μη αποφασίσιμη, τότε:',a:'Η B είναι μη αποφασίσιμη',w:['Η B είναι αποφασίσιμη','Δεν συμπεραίνουμε τίποτα','Η A είναι αναγνωρίσιμη'],e:'Αν η B ήταν αποφασίσιμη, μέσω της f θα αποφασιζόταν και η A.'},
+{c:'dec',q:'Για να αποδείξεις ότι η B είναι μη αποφασίσιμη, δείχνεις:',a:'A_TM ≤ B',w:['B ≤ A_TM','B ≤ E_DFA','Ότι η B είναι άπειρη'],e:'Από το γνωστό δύσκολο προς το άγνωστο.'},
+{c:'dec',q:'Πώς αποδείχθηκε ότι το A_TM δεν είναι αποφασίσιμο;',a:'Με διαγωνοποίηση',w:['Με αναγωγή από το HALT','Με το λήμμα άντλησης','Με αναγωγή από το SAT'],e:'Γι’ αυτό το «κάθε μη επιλύσιμο έχει απόδειξη με αναγωγή» είναι Λάθος.'},
+{c:'dec',q:'Η M_w: «αν x = 01 accept, αλλιώς τρέξε M(w)». Αν η M δεν δέχεται τη w, τότε L(M_w) =',a:'{01}',w:['∅','Σ*','{ε}'],e:'Μόνο η 01 γίνεται δεκτή χωρίς να τρέξει η M. (Ιούνιος 2026)'},
+{c:'dec',q:'Η M_w: «αν x ∉ REVERSE reject, αλλιώς τρέξε M(w)». Αν η M δέχεται τη w, L(M_w) =',a:'REVERSE',w:['Σ*','∅','Σ* − REVERSE'],e:'Δέχεται ακριβώς τις x ∈ REVERSE. (Σεπτ. 2025)'},
+{c:'dec',q:'Ποιο από τα παρακάτω είναι αποφασίσιμο;',a:'E_DFA = {⟨A⟩ | L(A) = ∅}',w:['E_TM','HALT_TM','EQ_TM'],e:'Ελέγχεις αν από την αρχική φτάνεις σε κάποια τελική.'},
+{c:'dec',q:'Η συνθήκη (ii) του ορισμού αναγωγής λέει ότι η f:',a:'Υπολογίζεται από TM που σταματά πάντα',w:['Είναι αντιστρέψιμη','Τρέχει την M','Είναι πολυωνυμική'],e:'Η (i) είναι w ∈ A ⇔ f(w) ∈ B.'},
+{c:'dec',q:'Ισχύει η αναγωγή SAT ≤ A_TM;',a:'Ναι, κάθε αποφασίσιμη γλώσσα ανάγεται στο A_TM',w:['Όχι, το SAT είναι NP-πλήρες','Όχι, το A_TM είναι μη αποφασίσιμο','Μόνο αν P = NP'],e:'f(φ) = ⟨M, φ⟩ όπου M ο αποφασιστής του SAT. (Σεπτ. 2025)'},
+// P/NP
+{c:'np',q:'Η κλάση NP είναι οι γλώσσες που:',a:'Έχουν επαληθευτή πολυωνυμικού χρόνου',w:['Δεν λύνονται σε πολυωνυμικό χρόνο','Είναι μη αποφασίσιμες','Λύνονται σε εκθετικό χρόνο μόνο'],e:'Ισοδύναμα: τις αποφασίζει NTM σε πολυωνυμικό χρόνο.'},
+{c:'np',q:'Ο επαληθευτής πολυωνυμικού χρόνου της NP είναι:',a:'Ντετερμινιστική TM',w:['Μη ντετερμινιστική TM','Αυτόματο στοίβας','DFA'],e:'Παίρνει w και πιστοποιητικό c και ελέγχει ντετερμινιστικά. (Σεπτ. 2025)'},
+{c:'np',q:'Μια NTM είναι πολυωνυμικού χρόνου όταν:',a:'Κάθε κλάδος του δένδρου τερματίζει σε πολυωνυμικά βήματα',w:['Όλο το δένδρο εξερευνάται σε πολυωνυμικό χρόνο','Έχει πολυωνυμικά πολλές καταστάσεις','Έχει μία ταινία'],e:'Το δένδρο μπορεί να έχει εκθετικά πολλούς κλάδους.'},
+{c:'np',q:'Αν A ≤ₚ B και B ∈ P, τότε:',a:'A ∈ P',w:['B ∈ NP-πλήρη','A NP-πλήρης','Δεν συμπεραίνουμε τίποτα'],e:'Η αντίστροφη κατεύθυνση (A ∈ P ⇒ B ∈ P) είναι Λάθος.'},
+{c:'np',q:'Αν μία NP-πλήρης γλώσσα ανήκει στο P, τότε:',a:'P = NP',w:['P ≠ NP','Όλες είναι κανονικές','Το A_TM γίνεται αποφασίσιμο'],e:'Κάθε NP γλώσσα ανάγεται πολυωνυμικά σε αυτή.'},
+{c:'np',q:'Το SAT είναι NP-πλήρες σύμφωνα με το θεώρημα:',a:'Cook–Levin',w:['Myhill–Nerode','Church–Turing','Rice'],e:''},
+{c:'np',q:'Η ΚΛΙΚΑ = {⟨G,k⟩ | ο G έχει k-κλίκα} είναι:',a:'NP-πλήρης και αποφασίσιμη',w:['Μη αποφασίσιμη','Κανονική','Στο P'],e:'Λύνεται με brute force σε εκθετικό χρόνο.'},
+{c:'np',q:'Οι κανονικές γλώσσες ανήκουν στο P;',a:'Ναι, ένα DFA τρέχει σε γραμμικό χρόνο',w:['Όχι','Μόνο οι πεπερασμένες','Μόνο αν P = NP'],e:'Και οι CFL ανήκουν στο P (CYK).'},
+{c:'np',q:'Μια NP-πλήρης γλώσσα πρέπει:',a:'Να ανήκει στο NP και κάθε NP να ανάγεται πολυωνυμικά σε αυτή',w:['Να μην ανήκει στο P','Να είναι μη αποφασίσιμη','Μόνο να ανήκει στο NP'],e:'Η 2η συνθήκη μόνη της ορίζει τις NP-δύσκολες.'}
+];
+// Σ/Λ εξετάσεων
+const SLQ=[
+['Ιούν. 2026','Η λέξη bbaaaaaa δεν παράγεται από την (ba∪aaa∪b)* γιατί χωρίζεται σε b, ba, aaa, aa και το aa δεν ανήκει στο {ba,aaa,b}.',0,'Αρκεί ένας χωρισμός να πετύχει: b·b·aaa·aaa.'],
+['Ιούν. 2026','Το {bⁿaⁿbⁿaⁿ} ισούται με την τομή της b*a*b*a* με τις λέξεις που έχουν ίσο πλήθος a και b.',0,'Η τομή περιέχει π.χ. b³·a·b·a³ (4 a, 4 b): τα μπλοκ δεν έχουν το ίδιο μήκος.'],
+['Ιούν. 2026','Η ένωση οποιωνδήποτε δύο μη κανονικών γλωσσών δεν είναι κανονική.',0,'L ∪ L̄ = Σ*, κανονική.'],
+['Ιούν. 2026','Αν ένα DFA περάσει από καταβόθρα πριν τελειώσει, θα μείνει εκεί ή θα κάνει ατέρμονο υπολογισμό.',0,'Το DFA σταματά πάντα στο τέλος της λέξης. Μένει στην καταβόθρα και απορρίπτει.'],
+['Ιούν. 2026','Το λήμμα άντλησης δίνει ικανή και αναγκαία συνθήκη για να είναι μια γλώσσα κανονική.',0,'Μόνο αναγκαία.'],
+['Ιούν. 2026','Αν P ≠ NP, υπάρχει τουλάχιστον μία NP-πλήρης γλώσσα που είναι κανονική.',0,'Κανονική ⇒ ∈ P ⇒ P = NP. Αντίφαση.'],
+['Ιούν. 2026','Υπάρχει αναγωγή από το HALT στο CLIQUE.',0,'Το CLIQUE είναι αποφασίσιμο, το HALT όχι.'],
+['Ιούν. 2026','Κάθε μη επιλύσιμο πρόβλημα έχει απόδειξη που βασίζεται σε αναγωγή.',0,'Το A_TM αποδείχθηκε με διαγωνοποίηση.'],
+['Ιούν. 2026','Υπάρχει TM που τερματίζει πάντα και προσομοιώνει οποιαδήποτε ντετερμινιστική TM με οποιαδήποτε είσοδο.',0,'Θα έλυνε το πρόβλημα τερματισμού.'],
+['Ιούν. 2026','Η γλώσσα {⟨M,w⟩ | η M δεν δέχεται τη w} είναι Turing-αποφασίσιμη.',0,'Είναι το A̅_TM: ούτε αναγνωρίσιμη.'],
+['Ιούν. 2026','Οι απαριθμητές λειτουργούν χωρίς είσοδο και τυπώνουν λέξεις.',1,'Ο ορισμός του απαριθμητή.'],
+['Ιούν. 2026','Η θέση Church–Turing λέει ότι οι Turing-αποφασίσιμες γλώσσες επιλύονται με αλγόριθμο.',1,'Αλγόριθμος = TM που σταματά πάντα.'],
+['Ιούν. 2026','Οι γλώσσες χωρίς συμφραζόμενα είναι υποσύνολο των Turing-αποφασίσιμων.',1,'Κάθε CFL είναι στο P (CYK).'],
+['Ιούν. 2026','Υπάρχουν γλώσσες στο NP που δεν έχουν επαληθευτή πολυωνυμικού χρόνου.',0,'Αυτός είναι ο ορισμός του NP.'],
+['Σεπτ. 2025','Κάθε μη ντετερμινιστικό πεπερασμένο αυτόματο αναγνωρίζει μία μοναδική γλώσσα.',1,'Η L(N) ορίζεται μονοσήμαντα: οι λέξεις με έστω ένα επιτυχημένο μονοπάτι.'],
+['Σεπτ. 2025','Ένα πεπερασμένο αυτόματο δεν μπορεί να δεχτεί την κενή συμβολοσειρά αν δεν έχει ε-μετάβαση.',0,'Αρκεί η αρχική να είναι τελική.'],
+['Σεπτ. 2025','Το υποσύνολο μιας κανονικής γλώσσας είναι απαραίτητα κανονική γλώσσα.',0,'{aⁿbⁿ} ⊂ Σ*.'],
+['Σεπτ. 2025','Ένα DFA δεν τερματίζει όταν με είσοδο w φτάσει στην καταβόθρα κατά τη διάρκεια του υπολογισμού.',0,'Τερματίζει στο τέλος της w και απορρίπτει.'],
+['Σεπτ. 2025','Αν μια γλώσσα αναγνωρίζεται από NFA, τότε ανήκει στην κλάση P.',1,'NFA ⇒ DFA ⇒ γραμμικός χρόνος.'],
+['Σεπτ. 2025','Οι CFL είναι γνήσιο υπερσύνολο των κανονικών και γνήσιο υποσύνολο των Turing-αποφασίσιμων.',1,'aⁿbⁿ CFL όχι κανονική · aⁿbⁿcⁿ αποφασίσιμη όχι CFL.'],
+['Σεπτ. 2025','Κάθε μη ντετερμινιστική TM που είναι αναγνωριστής μπορεί να μετατραπεί σε ισοδύναμη ντετερμινιστική που είναι αποφασιστής.',0,'Γίνεται ισοδύναμη ντετερμινιστική αναγνωριστής. Αποφασιστής μόνο αν η γλώσσα είναι αποφασίσιμη.'],
+['Σεπτ. 2025','Αν P ≠ NP, τότε υπάρχει μη ντετερμινιστική TM που αποφασίζει το πρόβλημα ΚΛΙΚΑ.',1,'Ισχύει πάντα: η ΚΛΙΚΑ ∈ NP, ανεξάρτητα από το P vs NP.'],
+['Σεπτ. 2025','Μια NTM είναι πολυωνυμικού χρόνου όταν χρειάζεται πολυωνυμικό χρόνο για να εξετάσει όλα τα μονοπάτια του δένδρου.',0,'Αρκεί κάθε κλάδος να είναι πολυωνυμικού μήκους. Τα μονοπάτια μπορεί να είναι εκθετικά πολλά.'],
+['Σεπτ. 2025','Ισχύει η αναγωγή SAT ≤ L_TM (το A_TM).',1,'Το SAT είναι αποφασίσιμο, και κάθε αποφασίσιμη ανάγεται στο A_TM.'],
+['Σεπτ. 2025','Κάθε γλώσσα στο NP αποφασίζεται από NTM που πρώτα παράγει μη ντετερμινιστικά συμβολοσειρές και μετά ελέγχει ντετερμινιστικά αν πληρούν κριτήρια.',1,'«Μάντεψε και επαλήθευσε».'],
+['Σεπτ. 2025','Η γλώσσα {⟨M,w⟩ | η M δεν δέχεται τη w} είναι Turing-αναγνωρίσιμη.',0,'A̅_TM: μη αναγνωρίσιμη.'],
+['Σεπτ. 2025','Αν P = NP, τότε το A_TM θα επιλυόταν αλγοριθμικά.',0,'Το A_TM είναι μη αποφασίσιμο σε κάθε περίπτωση.'],
+['Σεπτ. 2025','Ο επαληθευτής πολυωνυμικού χρόνου κάθε γλώσσας του NP είναι μη ντετερμινιστική TM.',0,'Είναι ντετερμινιστική.'],
+['Σεπτ. 2025','Αν A ≤ₚ B και η A επιλύεται σε πολυωνυμικό χρόνο, τότε και η B.',0,'Ανάποδα: αν η B ∈ P τότε η A ∈ P.'],
+['Σεπτ. 2025','Τα NP-πλήρη προβλήματα δεν είναι Turing-αναγνωρίσιμα.',0,'Είναι αποφασίσιμα, άρα και αναγνωρίσιμα.']
+];
+SLQ.forEach(([src,q,a,e])=>Q.push({c:'sl',q:q+' ('+src+')',a:a?'Σωστό':'Λάθος',w:a?['Λάθος']:['Σωστό'],e,fixed:1}));
+const CATS={all:'Όλα',sl:'Σ/Λ εξετάσεων',re:'Κ.Ε.',fa:'Αυτόματα',pump:'Άντληση',tm:'Turing & CFG',dec:'Αποφασισιμότητα',np:'P / NP'};
+let st={cat:'all',n:15,list:[],i:0,score:0,wrong:[]};
+const qb=()=>$('#quiz');
+const pool=()=>Q.filter(q=>st.cat==='all'||q.c===st.cat);
+function qstart(list){st.list=list;st.i=0;st.score=0;st.wrong=[];qshow()}
+function qmenu(){
+ const best=ls.get('th-best',{}),p=pool();
+ qb().innerHTML=`<b>Ενότητα</b><div class="chips">${Object.keys(CATS).map(k=>`<button class="chip${k===st.cat?' on':''}" data-c="${k}">${CATS[k]}</button>`).join('')}</div>
+ <b>Πλήθος</b><div class="chips">${[10,15,25,0].map(n=>`<button class="chip${n===st.n?' on':''}" data-n="${n}">${n||'Όλες ('+p.length+')'}</button>`).join('')}</div>
+ ${best[st.cat]!=null?`<p class="lead" style="margin:0 0 12px">Καλύτερο σκορ εδώ: <b style="color:var(--tx)">${best[st.cat]}%</b></p>`:''}
+ <button class="btn" id="qgo" style="width:100%">Ξεκίνα ▶</button>`;
+ qb().querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{st.cat=b.dataset.c;qmenu()});
+ qb().querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{st.n=+b.dataset.n;qmenu()});
+ $('#qgo').onclick=()=>{const p=shuf(pool());qstart(st.n?p.slice(0,st.n):p)};
+}
+function qshow(){
+ const q=st.list[st.i],tot=st.list.length,opts=q.fixed?['Σωστό','Λάθος']:shuf([q.a].concat(q.w));
+ qb().innerHTML=`<div class="qmeta"><span>${st.i+1} / ${tot}</span><span style="color:var(--ok)">✓ ${st.score}</span></div><div class="qbar"><i style="width:${st.i/tot*100}%"></i></div>
+ <div class="qtext">${esc(q.q)}</div>${opts.map((o,k)=>`<button class="opt"><span class="l">${'ΑΒΓΔ'[k]}</span><span>${esc(o)}</span></button>`).join('')}<div id="qafter"></div>`;
+ qb().querySelectorAll('.opt').forEach((b,k)=>b.onclick=()=>{
+  const ok=opts[k]===q.a;if(ok)st.score++;else st.wrong.push(q);
+  qb().querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(opts[j]===q.a)x.classList.add('ok');else if(j===k)x.classList.add('bad')});
+  $('#qafter').innerHTML=`<div class="expl">${ok?'✅ <b>Σωστά.</b> ':'❌ <b>Σωστό:</b> '+esc(q.a)+'. '}${esc(q.e||'')}</div><button class="btn" id="qnx" style="width:100%">${st.i+1<tot?'Επόμενη →':'Αποτέλεσμα'}</button>`;
+  const nx=$('#qnx');nx.onclick=()=>{st.i++;st.i<tot?qshow():qend();qb().scrollIntoView({behavior:'smooth',block:'start'})};nx.scrollIntoView({behavior:'smooth',block:'nearest'});
+ });
+}
+function qend(){
+ const tot=st.list.length,pc=Math.round(st.score/tot*100),best=ls.get('th-best',{});
+ if(best[st.cat]==null||pc>best[st.cat]){best[st.cat]=pc;ls.set('th-best',best)}
+ qb().innerHTML=`<div class="big">${pc}%</div><p style="margin:0 0 14px">${st.score} σωστές από ${tot}. ${pc>=85?'Έτοιμη 💪':pc>=60?'Καλά πας. Δες τα λάθη και ξαναδοκίμασε.':'Γύρνα στο SOS για τις ενότητες με τα λάθη.'}</p>
+ <div class="row">${st.wrong.length?`<button class="btn" id="qrw">Ξανά μόνο τα λάθη (${st.wrong.length})</button>`:''}<button class="btn ghost" id="qnw">Νέο τεστ</button></div>
+ ${st.wrong.length?'<h3 style="margin:20px 0 4px">Τα λάθη σου</h3>'+st.wrong.map(q=>`<div class="wrong">${esc(q.q)}<br><b>→ ${esc(q.a)}</b>${q.e?`<br><small style="color:var(--mu)">${esc(q.e)}</small>`:''}</div>`).join(''):''}`;
+ const rw=$('#qrw');if(rw)rw.onclick=()=>qstart(shuf(st.wrong));$('#qnw').onclick=qmenu;
+}
+/* ---------- ΠΑΛΙΑ ΘΕΜΑΤΑ ---------- */
+const EXAMS=[
+{id:'j26',t:'Ιούνιος 2026',sub:'Πλήρες θέμα με λύσεις',it:[
+['Θ1 Α.1 (κ.ε.)','Περιγράψτε τις λέξεις της (a ∪ ba*ba*b)* στο Σ = {a,b}.','Όλες οι λέξεις όπου <b>το πλήθος των b είναι πολλαπλάσιο του 3</b> (και 0). Κάθε κομμάτι είναι είτε a είτε b a* b a* b (3 b). Χαρακτηριστική ιδιότητα: N<sub>b</sub>(w) ≡ 0 (mod 3).'],
+['Θ1 Α.2–Α.3','Υπάρχει DFA με 3 καταστάσεις για την L; Με 2;',`<b>3: ναι</b>, μετρητής mod 3 (το a δεν αλλάζει κατάσταση):${FA({s:[{id:'q0',s:1,f:1},{id:'q1'},{id:'q2'}],e:[['q0','q0','a'],['q1','q1','a'],['q2','q2','a'],['q0','q1','b'],['q1','q2','b'],['q2','q0','b']],bend:{'q2>q0':-50}})}<b>2: όχι</b>. Οι ε, b, bb διακρίνονται ανά δύο (με συνέχεια b ή bb μία γίνεται δεκτή και η άλλη όχι), άρα χρειάζονται τουλάχιστον 3 καταστάσεις (Myhill–Nerode).`],
+['Θ1 Α.4','Κ.Ε.₁ = (a∪ba*ba*b)*, Κ.Ε.₂ = (a*ba*ba*b)*. Λέξη της 1ης όχι της 2ης; Και αντίστροφα;','<b>a</b>: η 1η την παράγει (επιλέγει το a), η 2η όχι (κάθε κομμάτι της έχει 3 b, και με 0 κομμάτια δίνει μόνο ε). Αντίστροφα <b>δεν υπάρχει</b>: κάθε λέξη της 2ης έχει πλήθος b πολλαπλάσιο του 3, άρα ανήκει στην 1η. Η 2η είναι γνήσιο υποσύνολο.'],
+['Θ1 Β.1 (ντετερμινιστικοποίηση)','Το NFA A αποτελείται από δύο DFA A₁, A₂ (2 καταστάσεις το καθένα): A₁ = άρτιο πλήθος b, A₂ = περιττό πλήθος b, με νέα αρχική s και ε προς τις αρχικές τους. Κατασκευάστε DFA B.','<small>(Το διάγραμμα του γραπτού δεν σώθηκε· η λύση αντιστοιχεί στην περιγραφή του B.2.)</small><br>A₁: p0 (αρχ., τελ.) ↔ p1 με b, βρόχοι a. A₂: r0 (αρχ.) ↔ r1 (τελ.) με b, βρόχοι a.<br><b>Αρχική</b> = E({s}) = {s, p0, r0}. Με a → E({p0,r0}) = {p0,r0}. Με b → {p1,r1}.<br>{p0,r0}: a → {p0,r0}, b → {p1,r1}. {p1,r1}: a → {p1,r1}, b → {p0,r0}.<br><b>Τελικές</b>: όλες (κάθε σύνολο περιέχει p0 ή r1). Το B αναγνωρίζει Σ*.'],
+['Θ1 Β.2 (γινόμενο)','DFA Y για L₁∪L₂ και Z για L₁∩L₂. Ποια σχέση έχουν;','Καταστάσεις (p0,r0) αρχική, (p1,r1) (οι άλλες δύο δεν είναι προσβάσιμες). b: (p0,r0) ↔ (p1,r1), a: βρόχοι.<br><b>Y</b>: τελικές όσες έχουν p0 ή r1 → και οι δύο → <b>Σ*</b>. <b>Z</b>: p0 και r1 μαζί → καμία → <b>∅</b>.<br>(i) Κάθε αριθμός είναι άρτιος ή περιττός, ποτέ και τα δύο. (ii) Στο Y όλες οι προσβάσιμες είναι τελικές, στο Z καμία.'],
+['Θ1 C','DFA για λέξεις που τελειώνουν σε 01 (Σ = {0,1}), με τη σημασία κάθε κατάστασης.',`${FA({s:[{id:'q0',s:1},{id:'q1'},{id:'q2',f:1}],e:[['q0','q0','1'],['q0','q1','0'],['q1','q1','0'],['q1','q2','1'],['q2','q1','0'],['q2','q0','1']]})}q0: δεν έχω αρχή μοτίβου · q1: τελευταίο ήταν 0, περιμένω 1 · q2: μόλις διάβασα 01.`],
+['Θ2.1','Σ/Λ: Η Λ₁ = {aᵐbᵐb³} έχει κ.ε. a*b*bbb.','<b>Λάθος.</b> Η a*b*bbb δεν συνδέει τα πλήθη (π.χ. a²b⁸). Η Λ₁ απαιτεί ίσο πλήθος, δεν είναι κανονική.'],
+['Θ2.2','Σ/Λ: Η aᵖbᵖb³ δεν αντλείται γιατί με x = ε, y = aᵖ το xz = bᵖb³ ∉ Λ₁.','<b>Λάθος</b> αιτιολόγηση: έδειξε αποτυχία σε <b>έναν</b> χωρισμό. Πρέπει για <b>κάθε</b> χωρισμό με |xy| ≤ p, y ≠ ε. Σωστά: y = aᵏ πάντα, και xy⁰z = a<sup>p−k</sup>b<sup>p+3</sup> ∉ Λ₁.'],
+['Θ2.3','Σ/Λ: Η Λ₂ = {(ab)ᵐb³} έχει κ.ε. (ab)*bbb.','<b>Σωστό.</b> Επαναλαμβάνεται αυτούσιο το «ab» και ακολουθεί bbb.'],
+['Θ2.4','Σ/Λ: Η (ab)ᵖb³ δεν αντλείται γιατί με x = ε, y = a το xz ∉ Λ₂.','<b>Λάθος.</b> Ίδιο λογικό σφάλμα. Η Λ₂ είναι κανονική και η λέξη αντλείται με y = ab.'],
+['Θ3.1 (TM 2 ταινιών)','Μεταβάσεις: 1. (s,(⊔,⊔))→(q,(⊔,⊔),(R,S)) · 2. (q,(σ,⊔))→(q,(σ,⊔),(R,S)) · 3. (q,(⊔,⊔))→(q₁,(⊔,⊔),(L,R)) · 4. (q₁,(σ,⊔))→(q₁,(σ,σ),(L,R)) · 5. (q₁,(⊔,⊔))→(h,(⊔,⊔),(R,R)). Τι κάνει; Περιεχόμενο ταινιών; Χρόνος;','Πάει δεξιά ως το τέλος της εισόδου (2), ένα βήμα αριστερά (3), μετά διαβάζει την 1η ανάποδα και γράφει κάθε γράμμα στη 2η που προχωρά δεξιά (4). Στο κενό πριν την είσοδο σταματά (5).<br>1η ταινία: <b>w</b> (αμετάβλητη). 2η: <b>wᴿ</b>. Χρόνος <b>O(n)</b> (2n+3 βήματα).'],
+['Θ3.2','Να μείνει κενή η 1η ταινία στο τέλος.','Αλλάζουν οι 4α, 4β: <b>(q₁,(σ,⊔)) → (q₁,(⊔,σ),(L,R))</b>, δηλαδή σβήνει ό,τι αντιγράφει.'],
+['Θ4.1','T<sub>M,w</sub>: αν x = 01 accept, αλλιώς τρέξε M(w) και δέξου αν η M δέχεται. L(T) όταν η M δέχεται / δεν δέχεται τη w;','Δέχεται: <b>Σ*</b>. Δεν δέχεται: <b>{01}</b>.'],
+['Θ4.2','Ορισμός αναγωγής.','Turing-υπολογίσιμη f : Σ* → Σ* με (i) για κάθε w: w ∈ A ⇔ f(w) ∈ B, (ii) η f υπολογίζεται από TM που τερματίζει πάντα.'],
+['Θ4.3–4.4','Από ποια γλώσσα σε ποια είναι αναγωγή η f(⟨M,w⟩) = ⟨T<sub>M,w</sub>⟩; Είναι επιλύσιμα;','A₁ = <b>A<sub>TM</sub></b>, A₂ = <b>ALL<sub>TM</sub></b> = {⟨T⟩ | L(T) = Σ*}. (i) ∈ A<sub>TM</sub> ⇒ L = Σ* ⇒ ∈ ALL<sub>TM</sub>· ∉ A<sub>TM</sub> ⇒ L = {01} ≠ Σ*. (ii) η f μόνο γράφει την περιγραφή της T, δεν τρέχει την M. Και τα δύο <b>μη επιλύσιμα</b>: αν το ALL<sub>TM</sub> λυνόταν, θα λυνόταν και το A<sub>TM</sub>.'],
+['Θ5','15 δηλώσεις Σ/Λ','Είναι όλες στο <b>Τεστ → «Σ/Λ εξετάσεων»</b> με εξηγήσεις.']
+]},
+{id:'s25',t:'Σεπτέμβριος 2025',sub:'Από τις φωτογραφίες του γραπτού',it:[
+['Θ1.1–2','Περιγράψτε τη a*b* και φτιάξτε NFA 2 καταστάσεων.',`Λέξεις με όσα a θέλουμε <b>και μετά</b> όσα b θέλουμε (δεν περιέχουν ba).${FA({s:[{id:'q0',s:1,f:1},{id:'q1',f:1}],e:[['q0','q0','a'],['q0','q1','ε'],['q1','q1','b']]})}`],
+['Θ1.3','Ντετερμινιστικοποίηση του NFA του 2.','Αρχική E({q0}) = <b>{q0,q1}</b>. {q0,q1}: a → {q0,q1}, b → {q1}. {q1}: a → ∅, b → {q1}. ∅: → ∅. Τελικές: <b>{q0,q1}, {q1}</b> (περιέχουν τελική).'],
+['Θ1.4–5','NFA για (a*·b*)* με τη γνωστή κατασκευή, και με 3 καταστάσεις.',`Γνωστή κατασκευή: NFA a* και b*, ε από τις τελικές του a* στην αρχική του b*, και αστέρι (νέα αρχική/τελική με ε μέσα και ε από τις τελικές πίσω). Με 3 καταστάσεις (η γλώσσα είναι Σ*):${FA({s:[{id:'q0',s:1,f:1},{id:'q1',f:1},{id:'q2',f:1}],e:[['q0','q1','ε'],['q1','q1','a'],['q1','q2','ε'],['q2','q2','b'],['q2','q0','ε']],bend:{'q2>q0':-50}})}`],
+['Θ1.6','Χωρίς αλγόριθμο: 1 (βρόχος 0,1) —1→ 2 —0,ε→ 3 —1→ 4 (τελική, βρόχος 0,1).','<b>(0∪1)*1(0∪ε)1(0∪1)*</b>: λέξεις που περιέχουν 11 ή 101.'],
+['Θ1.7','Χωρίς αλγόριθμο: η 1 (αρχική, τελική, βρόχος 0,1) —1→ 2 —0,ε→ 3 —1→ 1.','<b>(0∪1)* = Σ*</b>. Η αρχική είναι τελική και διαβάζει ήδη τα πάντα με τον βρόχο.'],
+['Θ1.8a–b','DFA C: q1 (αρχ., βρόχος 0) —1→ q2 (τελ., βρόχος 1) —0→ q1. Κ.ε. με τον αλγόριθμο και περιγραφή.','s —ε→ q1, q2 —ε→ f. Αφαίρεση q1: s→q2 = 0*1, q2→q2 = 1 ∪ 00*1. Αφαίρεση q2: <b>0*1(1 ∪ 00*1)*</b>. Με λόγια: <b>λέξεις που τελειώνουν σε 1</b>.'],
+['Θ1.10','L1 = αρχίζουν με a, L2 = τελειώνουν σε b. Χαρακτηρίστε L1*, L2*, L1*∩L2*, L1∩L2, (L1∩L2)*.','L1* = {ε} ∪ λέξεις που αρχίζουν με a · L2* = {ε} ∪ λέξεις που τελειώνουν σε b · L1*∩L2* = {ε} ∪ λέξεις που αρχίζουν με a <b>και</b> τελειώνουν σε b · L1∩L2 = αρχίζουν με a και τελειώνουν σε b · (L1∩L2)* = {ε} ∪ L1∩L2 (παράθεση τέτοιων λέξεων είναι πάλι τέτοια).'],
+['Θ1.11','Βρείτε L1, L2 με L1*∩L2* = (L1∩L2)*.','Αυτές του 10: και οι δύο δίνουν {ε} ∪ «αρχίζει με a και τελειώνει σε b». (Τετριμμένο επίσης: L1 = L2.)'],
+['Θ2.1','Λ = ίσο πλήθος a,b. (i) «Η aᵖbᵖ δεν αντλείται» (ii) «Η (ab)ᵖ δεν αντλείται». Σωστό ή λάθος;','(i) <b>Σωστό</b>: για κάθε χωρισμό με |xy| ≤ p, y = aᵏ, k ≥ 1, και xy²z = a<sup>p+k</sup>bᵖ ∉ Λ. (ii) <b>Λάθος</b>: με x = ε, y = ab, η (ab)<sup>p−1+i</sup> ∈ Λ για κάθε i, άρα αντλείται.'],
+['Θ2.2α–γ','Δείξτε ότι η Λ δεν είναι κανονική. Είναι κανονική η Λ\' = «όχι ίσο πλήθος»; Η Λ ∪ Λ\';','α) Αν η Λ ήταν κανονική, κάθε λέξη μήκους ≥ p θα αντλούνταν· η aᵖbᵖ δεν αντλείται (i) ⇒ <b>όχι κανονική</b>. β) Λ\' = Λ̄. Αν ήταν κανονική, θα ήταν και η Λ (κλειστότητα συμπληρώματος) ⇒ <b>όχι κανονική</b>. γ) Λ ∪ Λ\' = Σ* ⇒ <b>κανονική</b>.'],
+['Θ3 A1','TM που αποφασίζει REVERSE = {wwᴿ}.','Αν η ταινία είναι κενή → accept. Σημείωσε το πρώτο μη σημειωμένο γράμμα, θυμήσου το (σε κατάσταση), πήγαινε στο τελευταίο μη σημειωμένο. Αν λείπει (περιττό μήκος) ή διαφέρει → reject· αλλιώς σημείωσέ το, γύρνα αριστερά, επανάλαβε. Όταν σημειωθούν όλα → accept.'],
+['Θ3 A2','TM που υπολογίζει w → wwᴿ.','Πάρε το τελευταίο μη σημειωμένο γράμμα της w, σημείωσέ το και γράψε αντίγραφό του στο πρώτο κενό στο τέλος. Επανάλαβε προς τα αριστερά. Όταν σημειωθούν όλα, ξε-σημείωσέ τα και γύρνα την κεφαλή στην αρχή.'],
+['Θ3 B.1a','Μ: (q0,σ)→(q0,σ,R), (q0,⊔)→(q1,⊔,L), (q1,σ)→(q1,⊔,L), (q1,⊔)→(q2,⊔,R), (q2,⊔)→(q3,a,R), (q3,⊔)→(q4,a,R), (q4,⊔)→(q_acc,a,R). Βήματα για aab.','<div class="cfg">(q0, ⊔<u>a</u>ab⊔) ⊢ (q0, ⊔a<u>a</u>b⊔) ⊢ (q0, ⊔aa<u>b</u>⊔) ⊢ (q0, ⊔aab<u>⊔</u>) ⊢ (q1, ⊔aa<u>b</u>⊔) ⊢ (q1, ⊔a<u>a</u>⊔⊔) ⊢ (q1, ⊔<u>a</u>⊔⊔⊔) ⊢ (q1, <u>⊔</u>⊔⊔⊔⊔) ⊢ (q2, ⊔<u>⊔</u>⊔⊔⊔) ⊢ (q3, ⊔a<u>⊔</u>⊔⊔) ⊢ (q4, ⊔aa<u>⊔</u>⊔) ⊢ (q_acc, ⊔aaa<u>⊔</u>)</div>'],
+['Θ3 B.1b','Τι κάνει η M;','Πάει στο τέλος της w, γυρίζει σβήνοντας όλα τα γράμματα, και γράφει aaa. Δηλαδή <b>υπολογίζει f(w) = aaa</b> (για κάθε μη κενή w) και αποδέχεται.'],
+['Θ4.1a','M<sub>w</sub>: αν x ∈ REVERSE accept, αλλιώς τρέξε M(w). i) ii) iii) w = bab, M = «ίσο πλήθος a,b», δέχεται η M<sub>bab</sub> την ab;','i) <b>Σ*</b>. ii) <b>REVERSE</b>. iii) Η ab ∉ REVERSE, οπότε τρέχει την M στη bab, που έχει 1 a και 2 b → απορρίπτει. Άρα <b>δεν</b> δέχεται την ab.'],
+['Θ4.1b–c','Ορισμός αναγωγής. Δείξτε ότι η f(⟨M,w⟩) = ⟨M<sub>w</sub>⟩ είναι αναγωγή από το L<sub>TM</sub> σε L1.','Ορισμός: f Turing-υπολογίσιμη με w ∈ A ⇔ f(w) ∈ B. <b>L1 = REGULAR<sub>TM</sub></b> = {⟨T⟩ | L(T) κανονική}: αν η M δέχεται τη w, L = Σ* κανονική· αλλιώς L = REVERSE, μη κανονική. (Δουλεύει και το ALL<sub>TM</sub>.)'],
+['Θ4.2a–δ','M<sub>w</sub>: αν x ∉ REVERSE reject, αλλιώς τρέξε M(w). i) ii); L2; αποφασίσιμη; πρόβλημα;','i) <b>REVERSE</b>, ii) <b>∅</b>. L2 = {⟨T⟩ | L(T) ≠ ∅} (ή «L(T) μη κανονική»). <b>Όχι αποφασίσιμη</b>: A<sub>TM</sub> ≤ L2 και το A<sub>TM</sub> δεν είναι. Πρόβλημα: «δέχεται η T τουλάχιστον μία λέξη;», μη επιλύσιμο.'],
+['Θ5','16 δηλώσεις Σ/Λ','Είναι όλες στο <b>Τεστ → «Σ/Λ εξετάσεων»</b> με εξηγήσεις.']
+]},
+{id:'p26',t:'Πρόοδος 19.03.2026',sub:'Αυτόματα και κανονικές',it:[
+['Θ1 Α.1','Περιγράψτε τη (ab*∪b)*.','Λέξεις που γράφονται σαν παράθεση λέξεων της μορφής <b>abᵏ (k ≥ 0) ή b</b>. Αφού τα a και b είναι κομμάτια, είναι <b>όλες οι λέξεις του {a,b}*</b>.'],
+['Θ1 Α.2','Η abbbab με 3 διαφορετικούς χωρισμούς.','abbb·ab · a·b·b·b·a·b · ab·b·b·ab (και abb·b·ab).'],
+['Θ1 Α.3–4','Παράγεται η abcd / η abab από την (a(cd)*b)*;','abcd: <b>όχι</b>, μετά το a έρχεται b (κομμάτι ab), και το cd που μένει δεν αρχίζει με a. abab: <b>ναι</b>, ab·ab με (cd)⁰.'],
+['Θ1 Γ','(10∪100∪101)*: (i) NFA 3 καταστάσεων (ii) πόσες καταστάσεις με τη γνωστή κατασκευή;',`${FA({s:[{id:'q0',s:1,f:1},{id:'q1'},{id:'q2'}],e:[['q0','q1','1'],['q1','q0','0'],['q1','q2','0'],['q2','q0','0,1']],bend:{'q2>q0':-50}})}(ii) 10 → 4, 100 → 6, 101 → 6 (παραθέσεις με ε, χωρίς νέες). Ένωση: +1 (ή +2 με δυαδικές ενώσεις). Αστέρι: +1. Σύνολο <b>18</b> (ή 19).`],
+['Θ3','Γ = τουλάχιστον ένα a και το πολύ ένα b. Γ₁, Γ₂, A₁, A₂, A, μονοπάτια για abb, συμπλήρωμα.','Γ = Γ₁ ∩ Γ₂. Γ₁ = «≥ 1 a»: q1 —a→ q2 (τελ.), βρόχοι b στο q1, a,b στο q2. Γ₂ = «≤ 1 b»: r1 (τελ.) —b→ r2 (τελ.) —b→ r3 (καταβόθρα), βρόχοι a. A = γινόμενο: Q = Q₁×Q₂, δ((q,r),c) = (δ₁(q,c), δ₂(r,c)), αρχική (q1,r1), F = {(q2,r1),(q2,r2)}.<br>abb: γ₁ = q1 q2 q2 q2 (επιτ.), γ₂ = r1 r1 r2 r3 (αποτ.), γ = (q1,r1)(q2,r1)(q2,r2)(q2,r3) (αποτ.). Το γ = ζευγάρωμα θέση-θέση· τα γ₁, γ₂ = προβολές.<br>Γ̄ = «κανένα a ή ≥ 2 b». Μέθοδοι: αντιστροφή τελικών στο A, ή De Morgan Γ̄₁ ∪ Γ̄₂ με γινόμενο.'],
+['Θ5','Γ = άρτιο πλήθος 0. α) Αντλείται η (1010)ᵖ; β) Είναι κανονική η Γ;','α) <b>Ναι</b>: x = ε, y = 1, η άντληση αλλάζει μόνο τα 1, τα 0 μένουν 2p. β) <b>Ναι</b>, κανονική: DFA 2 καταστάσεων (άρτια/περιττά 0). Το λήμμα δεν αποδεικνύει κανονικότητα, γι’ αυτό δίνουμε DFA.']
+]},
+{id:'j25',t:'Ιούνιος 2025',sub:'Από ανάκληση φοιτητή',it:[
+['Θ1','a* ∪ b*: DFA, NFA 3 καταστάσεων με ε, και NFA → DFA.',`DFA:${FA({s:[{id:'q0',s:1,f:1,x:60,y:120},{id:'qa',f:1,x:190,y:50},{id:'qb',f:1,x:190,y:190},{id:'qt',x:330,y:120}],e:[['q0','qa','a'],['q0','qb','b'],['qa','qa','a'],['qa','qt','b'],['qb','qb','b'],['qb','qt','a'],['qt','qt','a,b']],free:1})}NFA: q0 (αρχ.) —ε→ qa (τελ., βρόχος a), q0 —ε→ qb (τελ., βρόχος b). Ντετερμινιστικοποίηση: E({q0}) = {q0,qa,qb} (τελ.)· a → {qa}, b → {qb}· {qa}: a → {qa}, b → ∅· {qb}: b → {qb}, a → ∅. Τελικές όλες εκτός του ∅.`],
+['Θ1','(a∪b)* και a*∪b*: είναι ίσες; Παράδειγμα.','Στο Σ = {a,b} <b>όχι</b>: η ab ∈ (a∪b)* αλλά ∉ a*∪b*. Αν το αλφάβητο ήταν μόνο {a} (ή αν δεν εμφανίζονται και τα δύο γράμματα), οι γλώσσες συμπίπτουν: (a)* = a* = a* ∪ ∅*.'],
+['Υπόλοιπα','Λήμμα άντλησης, Turing, Σ/Λ.','Ίδιος τύπος με Ιούνιο 2026 / Σεπτέμβριο 2025: δες SOS 9–13 και τις Ασκήσεις.']
+]}
+];
+function renderExams(){
+ $('#exams').innerHTML=EXAMS.map(x=>`<details class="card sos" id="e-${x.id}"><summary><div class="num">📄</div><div class="h"><b>${x.t}</b><span class="pill cool">${x.sub}</span></div><span class="chev">›</span></summary><div class="body">${x.it.map(([h,q,s])=>`<div class="q">${h}</div><div class="stmt" style="margin:6px 0">${q}</div><details class="sol"><summary>Δες τη λύση</summary><div class="sl">${s}</div></details>`).join('')}</div></details>`).join('');
+}
+/* ---------- tabs ---------- */
+const TABS=[['sos','⚡','SOS'],['ex','🧮','Ασκήσεις'],['quiz','📝','Τεστ'],['th','📄','Θέματα']];
+$('#bnav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}"><i>${t[1]}</i>${t[2]}</button>`).join('');
+$('#tabs').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]} ${t[2]}</button>`).join('');
+function go(t,anchor){
+ if(!TABS.some(x=>x[0]===t))t='sos';
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
+ document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+ if(anchor){const el=document.getElementById(anchor);if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60)}else scrollTo({top:0});
+}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
+renderSOS();renderEx();qmenu();renderExams();
+go(location.hash.slice(1)||'sos');
+</script>
+</body>
+</html>
