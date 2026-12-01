@@ -125,6 +125,7 @@ mark{background:var(--warn);color:#0e1120;border-radius:3px}
 .fa{display:block;margin:10px auto;width:100%;height:auto}
 .fa .st{fill:#0b0e1b;stroke:var(--ac);stroke-width:1.8}
 .fa .st2{fill:none;stroke:var(--ac);stroke-width:1.4}
+.fa .ah{fill:#c9d0ec;stroke:none}
 .fa .ed{fill:none;stroke:#9aa3c4;stroke-width:1.5}
 .fa text{font:600 13px var(--mono);text-anchor:middle;dominant-baseline:central}
 .fa .sl{fill:var(--tx)}
@@ -213,6 +214,7 @@ const W=w=>w===''?'ε':w;
 
 /* ---------- σχεδίαση αυτομάτων (SVG) ----------
    sp = {s:[{id,l,s:start,f:final,x,y}], e:[[from,to,label]], gap, bend:{'a>b':n}} */
+function AH(x,y,dx,dy){const l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l,bx=x-ux*11,by=y-uy*11;return `<path class="ah" d="M${x} ${y} L${bx-uy*5} ${by+ux*5} L${bx+uy*5} ${by-ux*5}Z"/>`}
 function FA(sp){
  const S=sp.s,R=19,pos={},idx={};
  S.forEach((s,i)=>{pos[s.id]={x:s.x!=null?s.x:60+i*(sp.gap||118),y:s.y!=null?s.y:90};idx[s.id]=i});
@@ -223,7 +225,7 @@ function FA(sp){
  let o='';
  for(const k in g){
   const [a,b]=k.split('>'),lab=g[k].join(','),P=pos[a],Q=pos[b];
-  if(a===b){o+=`<path class="ed" d="M${P.x-9} ${P.y-R+2} C${P.x-34} ${P.y-70} ${P.x+34} ${P.y-70} ${P.x+9} ${P.y-R+2}" marker-end="url(#ar)"/><text class="lb" x="${P.x}" y="${P.y-64}">${lab}</text>`;continue}
+  if(a===b){o+=`<path class="ed" d="M${P.x-9} ${P.y-R+2} C${P.x-34} ${P.y-70} ${P.x+34} ${P.y-70} ${P.x+9} ${P.y-R+2}"/>${AH(P.x+9,P.y-R+2,P.x+9-(P.x+34),P.y-R+2-(P.y-70))}<text class="lb" x="${P.x}" y="${P.y-64}">${lab}</text>`;continue}
   const dx=Q.x-P.x,dy=Q.y-P.y,d=Math.hypot(dx,dy),nx=-dy/d,ny=dx/d;
   const steps=P.y===Q.y?Math.max(1,Math.round(Math.abs(dx)/(sp.gap||118))):1;const rev=g[b+'>'+a];
   let bend=sp.bend&&sp.bend[k]!=null?sp.bend[k]:((rev||(!sp.free&&steps>1))?-(rev&&steps===1?22:44+30*Math.max(0,steps-2)):0);
@@ -232,13 +234,13 @@ function FA(sp){
   const [sx,sy]=nrm(cx-P.x,cy-P.y),[ex,ey]=nrm(cx-Q.x,cy-Q.y);
   const x1=P.x+sx*R,y1=P.y+sy*R,x2=Q.x+ex*(R+1),y2=Q.y+ey*(R+1);
   const off=bend<=0?-11:11;const lx=mx+nx*(bend+off),ly=my+ny*(bend+off);ext(lx,ly);
-  o+=`<path class="ed" d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" marker-end="url(#ar)"/><text class="lb" x="${lx}" y="${ly}">${lab}</text>`;
+  o+=`<path class="ed" d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}"/>${AH(x2,y2,x2-cx,y2-cy)}<text class="lb" x="${lx}" y="${ly}">${lab}</text>`;
  }
  S.forEach(s=>{const P=pos[s.id];
-  if(s.s)o+=`<path class="ed" d="M${P.x-52} ${P.y} L${P.x-R-1} ${P.y}" marker-end="url(#ar)"/>`;
+  if(s.s)o+=`<path class="ed" d="M${P.x-52} ${P.y} L${P.x-R-1} ${P.y}"/>${AH(P.x-R-1,P.y,1,0)}`;
   o+=`<circle class="st" cx="${P.x}" cy="${P.y}" r="${R}"/>`+(s.f?`<circle class="st2" cx="${P.x}" cy="${P.y}" r="${R-4}"/>`:'')+`<text class="sl" x="${P.x}" y="${P.y}">${s.l!=null?s.l:s.id}</text>`});
  const w=maxx-minx,h=maxy-miny;
- return `<svg class="fa" viewBox="${minx} ${miny} ${w} ${h}" style="max-width:${w}px"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa3c4"/></marker></defs>${o}</svg>`;
+ return `<svg class="fa" viewBox="${minx} ${miny} ${w} ${h}" style="max-width:${w}px">${o}</svg>`;
 }
 /* ---------- SOS θεωρία ---------- */
 const SOS=[
